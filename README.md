@@ -24,6 +24,7 @@ It is deliberately simple: useful as it comes, few settings, and very light on t
 | **Shortcuts** | Browser, file explorer, screenshot, lock the PC, fans to 100 %. |
 | **Alerts** | Windows notifications (and Claude's "finished / needs you") show on the tablet and make it vibrate. Choose which apps in Settings. |
 | **Screen** | The tablet screen turns off when the PC locks or shuts down, and back on when you come back. |
+| **Flights** | Flights in your calendar, and anybody else's flight you follow: take-off, where it is, landing time, when to leave for the airport (the tablet vibrates 15 min before) and when to leave to pick somebody up. The tab only shows up when a flight is close. |
 | **Charge limit** *(root)* | Stops charging at 80 % and resumes at 70 %, so a tablet that is always plugged in keeps its battery. |
 
 Works **without root**. Root only adds the charge limit and a more reliable way to turn the screen off.
@@ -34,6 +35,36 @@ Works **without root**. Root only adds the charge limit and a more reliable way 
 - An Android tablet with Android 8 or newer.
 - Both on the same Wi‑Fi, or joined by a USB cable.
 
+### Install with an AI assistant (the easy way)
+
+If you use an AI assistant that can work on your PC (for example Claude Code or Claude's desktop app), copy this text, paste it into the assistant and let it guide you. It does the PC part by itself and tells you what to tap on the tablet.
+
+```text
+Install Sidedesk (https://github.com/foxandres/Sidedesk) on this Windows PC and help me set up my Android tablet.
+Follow the README of that repository. Explain every step in simple words, and ask me before
+installing or downloading anything.
+
+On the PC:
+1. Check that Python 3.10 or newer is installed (py -3 --version). If it is not, tell me how to
+   install it from python.org with "Add python.exe to PATH" ticked, and wait for me.
+2. Download the repository as a ZIP from GitHub into Documents\Sidedesk and unzip it there.
+3. Run pc\install.ps1 with PowerShell (powershell -ExecutionPolicy Bypass -File pc\install.ps1).
+4. Check that Sidedesk is running: its icon should be next to the Windows clock.
+
+On the tablet:
+5. Tell me to download sidedesk.apk from the Releases page on the tablet, install it and open it.
+   If the tablet is plugged into the PC with USB debugging on and adb is available, you may
+   install it with "adb install" instead, after asking me.
+6. Tell me to tap my PC in the list and type the 6-digit code that the PC shows.
+7. Then go through the tablet's Settings with me: turning the screen off with the PC, alerts,
+   and the charge limit if the tablet has root.
+
+Never type passwords for me. If something fails, read %LOCALAPPDATA%\Sidedesk\sidedesk.log
+and tell me in simple words what is wrong.
+```
+
+If you prefer to do it by hand, follow the steps below.
+
 ### 1. On the PC
 
 1. Install **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/). In the installer, tick **Add python.exe to PATH**.
@@ -41,7 +72,7 @@ Works **without root**. Root only adds the charge limit and a more reliable way 
 3. Open the `pc` folder, right‑click **install.ps1** → **Run with PowerShell**.
 4. If Windows asks whether Python may use private networks, choose **Allow**. The tablet connects through it.
 
-Sidedesk now runs in the background and starts with Windows. There is no window: everything is on the tablet.
+Sidedesk now runs in the background and starts with Windows. It has no window: its **icon sits next to the Windows clock** (if you do not see it, click the small **^** arrow there). Right‑click it to open the settings folder, see the log, read this guide or close Sidedesk. Everything else is on the tablet.
 
 ### 2. On the tablet
 
@@ -67,11 +98,12 @@ Press and hold the clock on the panel to open the tablet's **Settings**.
 - **Calendar**: run `pc\sidedesk\calendar_setup.pyw` and sign in with an Apple [app‑specific password](https://support.apple.com/102654). Sidedesk only reads the calendar, and the password stays in the Windows Credential Manager.
 - **Weather**: set your town in `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). A picker in Settings is coming.
 - **CPU temperature on some motherboards** that Windows does not report: `pc\sensor\SensorCPU.cs` is a small helper based on [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) that needs administrator rights.
+- **Flights**: they come from the calendar by themselves (events such as *Flight TK1860* or *TK1860 Madrid → Istanbul*). To follow somebody else's flight: tablet Settings → *Flights*. The *when to leave* reminder uses the weather town as your home.
 - **FPS** uses PresentMon. AMD's driver already includes it; otherwise put `PresentMon.exe` in a `tools` folder next to `pc`.
 
 ### Privacy and security
 
-- Everything stays on your network. Sidedesk talks to no server, except Open‑Meteo for the weather and Apple for your calendar if you turn them on.
+- Everything stays on your network. Sidedesk talks to no server, except Open‑Meteo for the weather and Apple for your calendar if you turn them on, and, only while a flight is close, adsbdb.com and adsb.lol (they receive the flight number, nothing else).
 - Only paired tablets can use the panel. Pairing needs the code shown on the PC's own screen. Each tablet gets its own key, and the PC keeps only a fingerprint of it.
 - To remove a tablet, use *Forget* in the tablet's Settings.
 
@@ -116,6 +148,7 @@ Es sencillo a propósito: útil tal como viene, pocos ajustes y muy ligero para 
 | **Atajos** | Navegador, explorador de archivos, recorte de pantalla, bloquear el PC y ventiladores al 100 %. |
 | **Avisos** | Las notificaciones de Windows (y los avisos de Claude de "he terminado / te necesito") salen en la tablet y la hacen vibrar. Eliges qué apps en Ajustes. |
 | **Pantalla** | La pantalla de la tablet se apaga cuando el PC se bloquea o se apaga, y se enciende cuando vuelves. |
+| **Vuelos** | Los vuelos de tu calendario y el vuelo de otra persona que sigas: despegue, por dónde va, hora de llegada, cuándo salir hacia el aeropuerto (la tablet vibra 15 min antes) y cuándo salir a recoger a alguien. La pestaña solo aparece cuando hay un vuelo cerca. |
 | **Límite de carga** *(root)* | Deja de cargar al 80 % y vuelve a cargar al 70 %, para que una tablet siempre enchufada conserve la batería. |
 
 Funciona **sin root**. El root solo añade el límite de carga y una forma más fiable de apagar la pantalla.
@@ -126,6 +159,36 @@ Funciona **sin root**. El root solo añade el límite de carga y una forma más 
 - Una tablet con Android 8 o más nuevo.
 - Los dos en la misma red Wi‑Fi, o unidos por un cable USB.
 
+### Instalar con un asistente de IA (la forma fácil)
+
+Si usas un asistente de IA que puede trabajar en tu PC (por ejemplo Claude Code o la app de escritorio de Claude), copia este texto, pégalo en el asistente y deja que te guíe. Hace él solo la parte del PC y te dice qué tocar en la tablet.
+
+```text
+Instala Sidedesk (https://github.com/foxandres/Sidedesk) en este PC con Windows y ayúdame a preparar
+mi tablet Android. Sigue el README de ese repositorio. Explícame cada paso con palabras sencillas
+y pregúntame antes de instalar o descargar nada.
+
+En el PC:
+1. Comprueba que está instalado Python 3.10 o más nuevo (py -3 --version). Si no lo está, dime cómo
+   instalarlo desde python.org marcando "Add python.exe to PATH", y espérame.
+2. Descarga el repositorio como ZIP desde GitHub en Documentos\Sidedesk y descomprímelo ahí.
+3. Ejecuta pc\install.ps1 con PowerShell (powershell -ExecutionPolicy Bypass -File pc\install.ps1).
+4. Comprueba que Sidedesk está funcionando: su icono debe salir junto al reloj de Windows.
+
+En la tablet:
+5. Dime que descargue sidedesk.apk desde la página de Releases en la tablet, lo instale y lo abra.
+   Si la tablet está enchufada al PC con la depuración USB activada y hay adb, puedes instalarla
+   con "adb install", preguntándome antes.
+6. Dime que toque mi PC en la lista y escriba el código de 6 cifras que sale en el PC.
+7. Después repasa conmigo los Ajustes de la tablet: apagar la pantalla con el PC, los avisos,
+   y el límite de carga si la tablet tiene root.
+
+No escribas nunca contraseñas por mí. Si algo falla, lee %LOCALAPPDATA%\Sidedesk\sidedesk.log
+y explícame con palabras sencillas qué pasa.
+```
+
+Si prefieres hacerlo a mano, sigue los pasos de abajo.
+
 ### 1. En el PC
 
 1. Instala **Python 3.10 o más nuevo** desde [python.org](https://www.python.org/downloads/). En el instalador, marca **Add python.exe to PATH**.
@@ -133,7 +196,7 @@ Funciona **sin root**. El root solo añade el límite de carga y una forma más 
 3. Abre la carpeta `pc`, clic derecho en **install.ps1** → **Ejecutar con PowerShell**.
 4. Si Windows pregunta si Python puede usar redes privadas, elige **Permitir**. La tablet se conecta por ahí.
 
-Sidedesk queda funcionando en segundo plano y arranca con Windows. No tiene ventana: todo está en la tablet.
+Sidedesk queda funcionando en segundo plano y arranca con Windows. No tiene ventana: su **icono está junto al reloj de Windows** (si no lo ves, pulsa la flechita **^** de esa zona). Con clic derecho puedes abrir la carpeta de ajustes, ver el registro, leer esta guía o cerrar Sidedesk. Todo lo demás está en la tablet.
 
 ### 2. En la tablet
 
@@ -159,11 +222,12 @@ Mantén pulsado el reloj del panel para abrir los **Ajustes** de la tablet.
 - **Calendario**: ejecuta `pc\sidedesk\calendar_setup.pyw` y entra con una [contraseña específica de app](https://support.apple.com/es-es/102654) de Apple. Sidedesk solo lee el calendario, y la contraseña se guarda en el Administrador de credenciales de Windows.
 - **Tiempo**: pon tu ciudad en `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). Pronto podrás elegirla en Ajustes.
 - **Temperatura de la CPU en placas** que Windows no informa: `pc\sensor\SensorCPU.cs` es un pequeño ayudante basado en [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) que necesita permisos de administrador.
+- **Vuelos**: salen solos del calendario (eventos como *Vuelo TK1860* o *TK1860 Madrid → Estambul*). Para seguir el vuelo de otra persona: Ajustes de la tablet → *Vuelos*. El aviso de *cuándo salir* usa la ciudad del tiempo como tu casa.
 - **FPS**: usa PresentMon. El driver de AMD ya lo trae; si no, pon `PresentMon.exe` en una carpeta `tools` junto a `pc`.
 
 ### Privacidad y seguridad
 
-- Todo se queda en tu red. Sidedesk no habla con ningún servidor, salvo Open‑Meteo para el tiempo y Apple para tu calendario si los activas.
+- Todo se queda en tu red. Sidedesk no habla con ningún servidor, salvo Open‑Meteo para el tiempo y Apple para tu calendario si los activas y, solo cuando hay un vuelo cerca, adsbdb.com y adsb.lol (reciben el número del vuelo, nada más).
 - Solo las tablets emparejadas pueden usar el panel. Emparejar exige el código que sale en la pantalla del propio PC. Cada tablet tiene su propia clave, y el PC solo guarda una huella de ella.
 - Para quitar una tablet, usa *Olvidar* en los Ajustes de la tablet.
 

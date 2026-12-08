@@ -47,5 +47,6 @@ Stop-Sidedesk
 Start-Process $pyw -ArgumentList '-m', 'sidedesk' -WorkingDirectory $here
 Write-Host ''
 Write-Host 'Sidedesk is running and will start with Windows.'
+Write-Host 'Its icon is next to the Windows clock (it may be hidden under the ^ arrow). Right-click it for the menu.'
 Write-Host 'If Windows asks whether to allow Python on private networks, say Allow: the tablet connects through it.'
 Write-Host 'Now open the Sidedesk app on the tablet.'
