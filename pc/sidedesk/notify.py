@@ -3,7 +3,7 @@
 Windows keeps every notification in a small database. We look at it every two seconds,
 but only open it when its files have changed, so it costs nothing while nothing happens.
 """
-import html, os, re, sqlite3, time
+import html, json, os, re, sqlite3, subprocess, time
 
 from config import S, log
 
@@ -13,19 +13,67 @@ QUERY = ("select n.Id, h.PrimaryId, n.Payload from Notification n join Notificat
          "where n.Type = 'toast' and n.Id > ? order by n.Id")
 
 
-NICE = {'immersivecontrolpanel': 'Configuración de Windows', 'securityandmaintenance': 'Seguridad de Windows',
-        'shellexperiencehost': 'Windows', 'powershell': 'PowerShell', 'explorer': 'Explorador'}
+HIDE = ('windows powershell', 'símbolo del sistema', 'command prompt', 'terminal', 'configuración', 'settings')
+
+
+class Apps:
+    """Names of the installed apps that can send notifications, from the Start menu (refreshed at most once an hour)."""
+    def __init__(self):
+        self.names, self.at = {}, 0
+
+    def refresh(self, force=False):
+        if not force and time.monotonic() - self.at < 3600 and self.names:
+            return
+        self.at = time.monotonic()
+        try:
+            r = subprocess.run(['powershell', '-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-StartApps | ConvertTo-Json -Compress'],
+                               capture_output=True, text=True, encoding='utf-8', timeout=30, creationflags=0x08000000)
+            items = json.loads(r.stdout or '[]')
+            self.names = {a['AppID'].lower(): a['Name'] for a in ([items] if isinstance(items, dict) else items)}
+        except Exception as e:
+            log.info('start apps: %s', e)
+
+    def name(self, aumid):
+        self.refresh()
+        n = self.names.get(aumid.lower())
+        if n:
+            return n
+        if aumid.lower().startswith('firefoxtoast'):
+            return 'Firefox'
+        return _raw_name(aumid)
+
+    def senders(self):
+        """Apps registered with Windows to send notifications, by their Start menu name."""
+        self.refresh()
+        try:
+            db = sqlite3.connect('file:' + DB + '?mode=ro', uri=True, timeout=1)
+            try:
+                ids = [r[0] for r in db.execute("select PrimaryId from NotificationHandler where HandlerType in ('app:desktop', 'app:immersive')")]
+            finally:
+                db.close()
+        except sqlite3.Error:
+            return []
+        out = set()
+        for a in ids:
+            if is_claude(a):
+                continue
+            n = self.names.get(a.lower()) or ('Firefox' if a.lower().startswith('firefoxtoast') else None)
+            if n and n.lower() not in HIDE:
+                out.add(n)
+        return sorted(out, key=str.lower)
+
+
+APPS = Apps()
 
 
 def app_name(aumid):
     """A readable name for the app that sent the notification."""
-    raw = _raw_name(aumid)
-    return NICE.get(raw.lower(), raw)
+    return APPS.name(aumid)
 
 
 def _raw_name(aumid):
-    """'Claude_xxx!Claude' -> 'Claude', 'com.squirrel.Discord.Discord' -> 'Discord', 'C:\\...\\app.exe' -> 'app'."""
-    a = aumid.rsplit('\\', 1)[-1]
+    """'com.squirrel.Discord.Discord' -> 'Discord', 'C:/.../app.exe' -> 'app' (when the Start menu does not know it)."""
+    a = aumid.replace('\\', '/').rsplit('/', 1)[-1]
     pkg, _, entry = a.partition('!')
     if entry and entry.lower() != 'app':
         a = entry
@@ -82,9 +130,6 @@ def handle(ch, aumid, payload):
     cfg = S['notifications']
     name = app_name(aumid)
     claude = is_claude(aumid)
-    if not claude and name not in cfg['apps']:      # remember it, so it can be switched off in Settings
-        cfg['apps'][name] = True
-        S.save()
     if not cfg.get('enabled', True):
         return
     if claude and not cfg.get('claude', True):

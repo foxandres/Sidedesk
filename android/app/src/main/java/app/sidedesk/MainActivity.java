@@ -38,6 +38,10 @@ public class MainActivity extends Activity implements LinkService.Listener {
         w.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         w.setBackgroundDrawable(null);
+        // if the bars come back for any reason (keyboard, lock screen, a swipe), hide them again shortly after
+        w.getDecorView().setOnSystemUiVisibilityChangeListener(v -> {
+            if ((v & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) == 0) w.getDecorView().postDelayed(this::immersive, 2000);
+        });
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         WebSettings s = web.getSettings();
@@ -68,6 +72,7 @@ public class MainActivity extends Activity implements LinkService.Listener {
     protected void onResume() {
         super.onResume();
         immersive();
+        web.postDelayed(this::immersive, 400);     // Android 8 sometimes brings the bars back right after resuming
         LinkService.setListener(this);
     }
 

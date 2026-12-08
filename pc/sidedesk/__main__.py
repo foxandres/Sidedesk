@@ -7,6 +7,7 @@ import base64, collections, csv, hashlib, http.server, json, os, re, socket, str
 import ctypes as C, ctypes.wintypes as W
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config
 from config import APP, LOGS, PORT, S, log
 import link, system, winaudio
 from amd import AMD, Ventilador
@@ -656,7 +657,13 @@ class Web(http.server.BaseHTTPRequestHandler):
             seq, orders = CH.wait(after)
             return self.send(200, {'seq': seq, 'orders': orders, 'status': bool(CH.status)})   # status False: tell me about yourself
         if p == '/api/settings':
-            return self.send(200, {k: S[k] for k in ('language', 'weather', 'notifications', 'cpu_temp_limit', 'gpu_temp_limit', 'auto_game_tab')})
+            out = {k: S[k] for k in ('language', 'weather', 'notifications', 'cpu_temp_limit', 'gpu_temp_limit', 'auto_game_tab')}
+            try:
+                import notify
+                out['notify_apps'] = notify.APPS.senders()
+            except Exception as e:
+                log.info('notify apps: %s', e); out['notify_apps'] = []
+            return self.send(200, out)
         if p == '/api/places':
             try:
                 return self.send(200, find_place((urllib.parse.parse_qs(q).get('q') or [''])[0][:80]))
@@ -758,6 +765,20 @@ def main():
         threading.Thread(target=notify.run, args=(CH,), daemon=True, name='notify').start()
     except ImportError:
         pass
+    try:
+        import tray
+        es = S['language'].startswith('es')
+        def status():
+            if not CH.connected():
+                return 'Tablet sin conectar' if es else 'Tablet not connected'
+            via = CH.status.get('via')
+            if es:
+                return 'Tablet conectada por ' + ('cable' if via == 'usb' else 'Wi-Fi')
+            return 'Tablet connected by ' + ('cable' if via == 'usb' else 'Wi-Fi')
+        threading.Thread(target=tray.run, args=(status, link.VERSION, config.DATA, os.path.join(LOGS, 'sidedesk.log'), lambda: os._exit(0), es),
+                         daemon=True, name='tray').start()
+    except Exception as e:
+        log.info('tray: %s', e)
     log.info('Sidedesk %s started on port %s', link.VERSION, PORT)
     s.serve_forever()
 
