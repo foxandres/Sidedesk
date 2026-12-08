@@ -108,5 +108,6 @@ def eventos(ics, hoy):
             fin += dia0 - datetime.combine(ini.date(), time()); ini += dia0 - datetime.combine(ini.date(), time())
         if ini >= dia1 or (fin <= dia0 and ini < dia0): continue
         t = re.sub(r'\\([\;,nN])', lambda m: ' ' if m[1] in 'nN' else m[1], e.get('SUMMARY', ('', ''))[1]).strip()
-        r.append({'titulo': t or 'Sin título', 'todo': todo or (ini <= dia0 and fin >= dia1), 'ini': int(ini.timestamp()), 'fin': int(fin.timestamp())})
+        lugar = re.sub(r'\\([\;,nN])', lambda m: ' ' if m[1] in 'nN' else m[1], e.get('LOCATION', ('', ''))[1]).strip()
+        r.append({'titulo': t or 'Sin título', 'todo': todo or (ini <= dia0 and fin >= dia1), 'ini': int(ini.timestamp()), 'fin': int(fin.timestamp()), 'lugar': lugar[:120]})
     return r

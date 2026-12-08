@@ -12,6 +12,7 @@ from config import APP, LOGS, PORT, S, log
 import link, system, winaudio
 from amd import AMD, Ventilador
 from procesos import Procesos
+from vuelos import VUELOS
 
 N = 120                                    # seconds of history in the charts
 k32, u32, pdh = C.windll.kernel32, C.windll.user32, C.windll.pdh
@@ -274,7 +275,7 @@ def agenda():
                 if c != which:
                     a, which = calendario.Apple(*c), c
                 today = calendario.date.today(); ev, nxt = a.dias(today)
-                E['agenda'] = {'dia': today.isoformat(), 'ev': ev, 'prox': nxt[:8]}; E['agenda_mal'] = False
+                E['agenda'] = {'dia': today.isoformat(), 'ev': ev, 'prox': nxt[:8]}; E['agenda_mal'] = False; E['eventos'] = ev + nxt; VUELOS.wake()
         except Exception as e:
             log.info('calendar: %s %s', type(e).__name__, getattr(e, 'code', '')); E['agenda_mal'] = True; a = which = None; wait = 300
         # also right after midnight
@@ -481,7 +482,7 @@ def measure():
                 alertas=[n for n, on in (('cpu', ac.see(ct)), ('gpu', ag.see(gt))) if on], tiempo=E['tiempo'], micro=E.get('micro'),
                 bat=st.get('battery'), via=st.get('via'), wifi=st.get('via') == 'wifi' and not st.get('plugged'), lim=st.get('charge_limit'),
                 agenda=E.get('agenda'), agendaMal=E.get('agenda_mal', False),
-                vol=vol and {'v': vol['v'], 'mudo': vol['mudo']}, musica=media_now())
+                vol=vol and {'v': vol['v'], 'mudo': vol['mudo']}, musica=media_now(), vuelos=VUELOS.list)
 
 
 def mic_watch():
@@ -604,6 +605,8 @@ def do(a):
         return winaudio.set_volume(int(a[4:]))
     if a == 'calendario':
         CAL.set(); return True
+    if a.startswith(('sigue/', 'olvida/')):
+        return VUELOS.follow(urllib.parse.unquote(a.split('/', 1)[1]), a[0] == 's')
     return False
 
 
@@ -663,6 +666,7 @@ class Web(http.server.BaseHTTPRequestHandler):
                 out['notify_apps'] = notify.APPS.senders()
             except Exception as e:
                 log.info('notify apps: %s', e); out['notify_apps'] = []
+            out['flights'] = [f['n'] for f in S['followed_flights']]
             return self.send(200, out)
         if p == '/api/places':
             try:
@@ -737,6 +741,9 @@ class Web(http.server.BaseHTTPRequestHandler):
                     if isinstance(n.get('apps'), dict):
                         cfg['apps'].update({str(a)[:40]: v for a, v in n['apps'].items() if isinstance(v, bool)})
                     S.save()
+                for k in ('follow', 'unfollow'):
+                    if isinstance(b.get(k), str):
+                        VUELOS.follow(b[k][:12], k == 'follow')
                 for k in ('language',):
                     if isinstance(b.get(k), str):
                         S.set(**{k: b[k][:5]})
@@ -760,6 +767,7 @@ def main():
         sys.exit('Sidedesk is already running')
     for f in (measure, mic_watch, weather, agenda, screen, shutdown_watch, link.discovery, CABLE.run):
         threading.Thread(target=f, daemon=True, name=f.__name__).start()
+    threading.Thread(target=VUELOS.run, args=(lambda: E.get('eventos'), lambda **o: CH.connected() and CH.send(**o)), daemon=True, name='flights').start()
     try:
         import notify
         threading.Thread(target=notify.run, args=(CH,), daemon=True, name='notify').start()

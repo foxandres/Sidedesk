@@ -101,6 +101,12 @@ svg.gr text{font-family:var(--mono);font-size:13px;fill:var(--faint)}
 #nt{position:absolute;left:50%;top:14px;width:640px;margin-left:-320px;background:var(--card2);border:1px solid var(--line2);border-radius:20px;padding:14px 22px;display:none;gap:16px;align-items:center;z-index:9}
 #nt.v{display:flex}
 #nt .av{background:var(--ink-fill)}
+.tab .dot{position:absolute;top:12px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--mustard)}
+.chip.warn{background:var(--mustard-tint);color:var(--mustard)}.chip.warn i{background:var(--mustard)}.chip.ink.st i{background:var(--ink)}
+#vt{display:none}.hayv #vt{display:flex}
+.ap{font-size:64px;font-weight:800;line-height:1;letter-spacing:.01em}
+.tl{background:var(--card2);border-radius:16px;padding:14px 18px;min-width:0}
+.tl.mu{background:var(--mustard-tint)}.tl.mu div{color:var(--mustard)}
 </style>
 </head>
 <body>
@@ -112,6 +118,7 @@ svg.gr text{font-family:var(--mono);font-size:13px;fill:var(--faint)}
       <button type="button" class="tab" data-q="j"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 8h9a4.5 4.5 0 014.5 4.5v.5a3 3 0 01-5.4 1.8L14.5 14h-5l-1.1.8A3 3 0 013 13v-.5A4.5 4.5 0 017.5 8z"/><path d="M8 10.5v3M6.5 12h3"/></svg>Juego</button>
       <button type="button" class="tab" data-q="p"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>PC</button>
       <button type="button" class="tab" data-q="r"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/></svg>Ratón</button>
+      <button type="button" class="tab" data-q="v" id="vt"><svg class="i" viewBox="0 0 24 24"><path d="M21 15.5v-2l-8-5V4a1.5 1.5 0 00-3 0v4.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>Vuelos</button>
     </nav>
     <div class="side end">
       <span class="bat" id="ba"><b><u></u></b><span></span></span>
@@ -272,6 +279,14 @@ svg.gr text{font-family:var(--mono);font-size:13px;fill:var(--faint)}
     <textarea id="tx" aria-label="Escribir en el PC" autocapitalize="off" autocomplete="off" spellcheck="false" tabindex="-1"></textarea>
   </main>
 
+  <!-- VUELOS -->
+  <main class="body p" id="v">
+    <div class="row grow">
+      <section class="card grow" style="padding:24px 28px;display:flex;flex-direction:column" id="vm"></section>
+      <div class="col" style="width:360px" id="vc"></div>
+    </div>
+  </main>
+
   <!-- SIN CONEXIÓN -->
   <main class="body" id="sin">
     <div class="row grow" style="align-items:stretch">
@@ -365,7 +380,7 @@ function pinta(){if(!D)return;const A=D.alertas;
   if(A.length){txt('#at',A.map(a=>a=='gpu'?`La gráfica está a ${red(D.gpuT,'°')}`:`El procesador está a ${red(D.cpuT,'°')}`).join(' y ')+', demasiado caliente');txt('#ae',D.maxf?'Ventiladores al máximo':'Toca para ver')}
   const ba=q('#ba');ba.style.display=D.bat==null?'none':'flex';if(D.bat!=null){txt('#ba span',D.bat+' %');q('#ba u').style.width=D.bat+'%';q('#ba u').style.background=D.bat<20?'var(--coral)':'var(--green)'}
   const cx=q('#cx');cx.className='chip';txt(cx.lastChild,(D.via=='usb'?'Cable':'Wi-Fi')+' · conectado');
-  if(v=='p')pcs();if(v=='j')juego()}
+  if(v=='p')pcs();if(v=='j')juego();vuelos()}
 function juego(){const A=D.alertas,f=D.hist.fps.filter(x=>x!=null);
   txt('#vf',D.fps==null?'–':String(D.fps));txt('#fm',f.length?`media ${Math.round(f.reduce((a,b)=>a+b)/f.length)} · mínimo ${Math.round(Math.min(...f))}`:'sin juego abierto');
   q('#jf').style.height=A.length?'178px':'232px';
@@ -383,6 +398,67 @@ function juego(){const A=D.alertas,f=D.hist.fps.filter(x=>x!=null);
   graf('#gf',[[D.hist.fps,'#EEF2F8','FPS']],0,hi,[0,hi/3,hi*2/3,hi].map(Math.round));
   const te=[...D.hist.cpu,...D.hist.gpu].filter(x=>x!=null),lo=Math.min(...te,40)<40?20:40;
   graf('#gt',[[D.hist.cpu,'#86AEEB','Procesador'],[D.hist.gpu,'#E9B149','Gráfica']],lo,100,lo==20?[20,40,60,80,100]:[40,60,80,100],[...new Set(D.limites)].filter(l=>Math.max(...te)>=l-10),'°')}
+
+// ---------- vuelos
+const AV='<path d="M21 15.5v-2l-8-5V4a1.5 1.5 0 00-3 0v4.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/>';
+const dia=t=>{const d=new Date(t*1e3),h=new Date();h.setHours(0,0,0,0);const k=Math.round((new Date(d).setHours(0,0,0,0)-h)/864e5);
+  return k==0?'Hoy':k==1?'Mañana':k==-1?'Ayer':d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())};
+const dura=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const ciu=a=>a?esc(a.ciudad||a.nombre||''):'';
+function vuelos(){const L=D.vuelos||[],ya=Date.now()/1e3;q('#m').classList.toggle('hayv',L.length>0);
+  q('#vt').querySelector('.dot')||q('#vt').insertAdjacentHTML('beforeend','<span class="dot" style="display:none"></span>');
+  q('#vt .dot').style.display=L.some(f=>f.estado=='aire'||(f.salir&&f.salir-ya<3*3600))?'':'none';
+  if(!L.length){if(v=='v')ver('i');return}if(v!='v')return;
+  const f=L[0],de=f.de||{},a=f.a||{},ai=f.estado=='aire',fin=f.estado=='aterrizado',P=Math.round((f.prog||0)*100);
+  const llega=f.eta||f.lle,ch=ai?'<span class="chip ok"><i></i>En el aire</span>':fin?'<span class="chip ok"><i></i>Ha aterrizado</span>':f.estado=='tierra'?'<span class="chip ink st"><i></i>En tierra</span>':`<span class="chip ink st"><i></i>${f.sal?dia(f.sal):'Aún no ha despegado'}</span>`;
+  const t1=f.sal?hm(f.sal):'',t2=llega?hm(llega):'';
+  const s1=ai||fin?(f.sal?'Prevista '+hm(f.sal):'Ya ha despegado'):f.sal?'Salida prevista':'Hora no conocida';
+  const s2=ai?'Estimada · hora de aquí':fin?'Ha llegado':f.lle?'Llegada prevista · hora de aquí':'Hora no conocida';
+  const mid=ai&&f.eta?'quedan '+dura(Math.max(0,Math.round((f.eta-ya)/60))):f.sal&&f.lle?dura(Math.round((f.lle-f.sal)/60)):'';
+  let big,sub;
+  if(ai){big=f.eta?`Aterriza a las ${hm(f.eta)} (hora de aquí)`:'Está volando';sub=[f.alt?`Vuela a ${f.alt.toLocaleString('es-ES')} m`:'',f.vel?`a ${f.vel.toLocaleString('es-ES')} km/h`:''].filter(Boolean).join(' y ')+'.'}
+  else if(fin){big=`Ha aterrizado en ${ciu(a)||'su destino'}`;sub='La pestaña desaparecerá sola dentro de un rato.'}
+  else if(f.sal&&f.sal>ya){big='Despega '+falta(Math.round((f.sal-ya)/60)).toLowerCase();sub='Sidedesk sigue el avión en directo desde 45 min antes del despegue.'}
+  else{big='Esperando a que despegue';sub='En cuanto el avión emita su posición, aparece aquí.'}
+  const pasos=[['Despegue',!ai&&!fin],['En vuelo',ai],['Llegada',fin]];
+  const tl=(t,x,mu)=>`<div class="tl${mu?' mu':''}"><div class="sm${mu?'':' muted'}">${t}</div><div class="lg b ell">${x}</div></div>`;
+  const ap=(x,al)=>`<div style="width:240px${al?';text-align:right':''}"><div class="ap">${esc(x.iata||'–')}</div><div class="muted ell" style="margin-top:6px">${ciu(x)}</div>`;
+  html('#vm',`<div style="display:flex;align-items:center;gap:12px">${ch}<span class="mono sm muted ell">${esc(f.n)}${f.linea?' · '+esc(f.linea):''}</span>${f.propio?'':'<span class="chip warn" style="margin-left:auto"><i></i>Siguiendo</span>'}</div>
+    <div style="display:flex;align-items:flex-start;gap:24px;margin-top:26px">
+      ${ap(de)}<div style="margin-top:18px;min-height:52px"><span class="big" style="font-size:52px">${t1}</span></div><div class="sm muted">${s1}</div></div>
+      <div class="grow" style="padding-top:22px"><div style="position:relative;height:28px">
+        <div style="position:absolute;left:0;right:0;top:13px;border-top:2px dashed var(--line2)"></div><div style="position:absolute;left:0;width:${P}%;top:12px;height:4px;border-radius:2px;background:var(--mustard)"></div>
+        <div style="position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;background:var(--text)"></div>
+        <div style="position:absolute;right:0;top:9px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line2);background:var(--card)"></div>
+        <svg class="i" viewBox="0 0 24 24" style="position:absolute;left:calc(${Math.min(P,96)}% - 4px);top:0;width:28px;height:28px;color:var(--mustard);transform:rotate(90deg);background:var(--card)">${AV}</svg></div>
+        <div class="mono sm muted" style="text-align:center;margin-top:12px">${mid}</div></div>
+      ${ap(a,1)}<div style="margin-top:18px;min-height:52px"><span class="big" style="font-size:52px">${t2}</span></div><div class="sm muted">${s2}</div></div>
+    </div>
+    <div style="margin-top:34px;padding:18px 22px;border-radius:18px;background:var(--card2);display:flex;align-items:center;gap:18px">
+      <svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--mustard)"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div class="grow"><div class="md b">${big}</div><div class="sm muted">${sub}</div></div></div>
+    <div style="margin-top:auto">
+      <div style="display:flex;justify-content:space-between" class="sm">${pasos.map(([t,on])=>`<span class="${on?'b':'muted'}">${t}</span>`).join('')}</div>
+      <div class="bar" style="margin-top:10px;height:10px;border-radius:5px"><u style="width:${ai||fin?P:0}%;background:var(--mustard)"></u></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px">
+        ${tl('Salida',f.sal?hm(f.sal):'–')}${tl(ai?'Llega':'Llegada',llega?hm(llega):'–',1)}${tl('Altura',ai&&f.alt?f.alt.toLocaleString('es-ES')+' m':'–')}${tl('Velocidad',ai&&f.vel?f.vel.toLocaleString('es-ES')+' km/h':'–')}
+      </div></div>`);
+  let c='';
+  if(f.salir&&f.estado=='pronto'&&f.salir-ya<12*3600){const m=Math.round((f.salir-ya)/60);
+    c+=`<section class="card" style="background:var(--mustard);border-color:var(--mustard);color:#1D1608"><div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2.5M19 16v2.5M3 11h18"/></svg>${m>0?'Sal hacia el aeropuerto':'Ya es hora de salir'}</div>
+      <div class="big" style="font-size:72px;font-weight:400;margin-top:8px">${hm(f.salir)}</div>
+      <div class="sm" style="margin-top:8px;font-weight:600">Unos ${f.coche} min en coche hasta ${esc(de.iata||'el aeropuerto')}, y llegas con tiempo para facturar. La tablet vibrará 15 min antes.</div></section>`}
+  if(f.casa_a&&!fin&&llega){const m=Math.max(0,Math.round((llega-ya)/60));
+    c+=`<section class="card" style="background:var(--ink-tint);border-color:var(--ink-tint)"><div class="ttl" style="color:var(--ink)">Si vas a recoger</div><div class="md b">Llega ${m<1?'ahora':m<24*60?'en '+dura(m):'el '+dia(llega).toLowerCase()}</div>
+      <div class="sm muted" style="margin-top:6px">Tardas unos ${f.coche} min en llegar a ${ciu(a)||'el aeropuerto'}. La tablet vibrará cuando sea hora de salir.</div></section>`}
+  {const R=x=>x*Math.PI/180,km=(p,q)=>p&&q&&p.lat!=null&&q.lat!=null?12742*Math.asin(Math.sqrt(Math.sin(R(q.lat-p.lat)/2)**2+Math.cos(R(p.lat))*Math.cos(R(q.lat))*Math.sin(R(q.lon-p.lon)/2)**2)):null,t=km(de,a);
+   if(t)c+=`<section class="card"><div class="ttl">Recorrido</div><div class="md b">${Math.round(t).toLocaleString('es-ES')} km</div><div class="muted" style="margin-top:4px">${ai?`Le quedan unos ${Math.round(t*(1-(f.prog||0))).toLocaleString('es-ES')} km`:fin?'Viaje terminado':`De ${ciu(de)} a ${ciu(a)}`}</div>${f.propio?'':'<div class="sm muted" style="margin-top:8px">Es el vuelo de otra persona. Para dejar de seguirlo: Ajustes → Vuelos.</div>'}</section>`}
+  for(const o of L.slice(1,3)){const oa=o.estado=='aire',ol=o.eta||o.lle;
+    c+=`<section class="card"><div class="ttl">${o.propio?'Otro vuelo':'Siguiendo'} <span class="end chip ${oa?'ok':'ink st'}" style="height:28px"><i></i>${oa?'En el aire':o.sal?dia(o.sal):'En espera'}</span></div>
+      <div class="md b">${esc((o.de||{}).iata||'–')} <span class="muted">→</span> ${esc((o.a||{}).iata||'–')} <span class="sm muted mono">${esc(o.n)}</span></div>
+      <div class="muted" style="margin-top:4px">${o.sal?hm(o.sal)+' → '+(ol?hm(ol):'–'):ol?'Llega a las '+hm(ol)+(oa&&o.eta?' (estimada)':''):'Hora aún no conocida'}</div></section>`}
+  c+='<div class="sm muted" style="padding:0 8px">Los vuelos salen de tu calendario. Para seguir el vuelo de otra persona: Ajustes → Vuelos.</div>';
+  html('#vc',c)}
 
 async function lee(){const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
   try{const r=await fetch('/datos',{cache:'no-store',signal:c.signal}),d=await r.json();if(d.hist){D=d;ult=Date.now();if(d.auto&&jug!==null&&d.jugando!==jug&&(v=='i'||v=='j'))ver(d.jugando?'j':'i');jug=d.jugando}}catch(_){}
@@ -435,14 +511,14 @@ $('.k').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onpointerdown=()=>{sue
 $('.bo[data-b]').forEach(b=>{let p=false;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);p=true;b.classList.add('held');pon('d',b.dataset.b)};b.onpointerup=b.onpointercancel=()=>{if(!p)return;p=false;b.classList.remove('held');pon('u',b.dataset.b)}})}
 
 // deslizar para cambiar de pestaña
-let sx=null;q('#m').addEventListener('pointerdown',e=>{sx=e.target.closest('svg.gr,#vo,#pad,#rue,.bo,.k')?null:e.clientX});addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>innerWidth*.12&&!q('#m').classList.contains('sin')){const o='ijpr',x=o[o.indexOf(v)+(e.clientX<sx?1:-1)];if(x)ver(x)}sx=null});
+let sx=null;q('#m').addEventListener('pointerdown',e=>{sx=e.target.closest('svg.gr,#vo,#pad,#rue,.bo,.k')?null:e.clientX});addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>innerWidth*.12&&!q('#m').classList.contains('sin')){const o=q('#m').classList.contains('hayv')?'ijprv':'ijpr',x=o[o.indexOf(v)+(e.clientX<sx?1:-1)];if(x)ver(x)}sx=null});
 // mantener pulsado el reloj: ajustes de la app
 {let t;const no=()=>clearTimeout(t);addEventListener('pointerdown',e=>{no();if(window.SidedeskApp&&e.target.closest('.h'))t=setTimeout(()=>SidedeskApp.openSetup(),700)});addEventListener('pointerup',no);addEventListener('pointercancel',no)}
 // avisos del PC (los manda la app)
 let ntT;window.sidedeskNotify=n=>{const e=q('#nt');txt(e.querySelector('.av'),([...(n.app||'?')][0]||'?').toUpperCase());txt(e.querySelector('.b'),(n.app?n.app+' · ':'')+(n.title||''));const s=e.querySelector('.sm');txt(s,n.body||'');s.style.display=n.body?'':'none';e.classList.add('v');clearTimeout(ntT);ntT=setTimeout(()=>e.classList.remove('v'),7000)};
 q('#nt').onclick=()=>q('#nt').classList.remove('v');
 
-if(/^#[ijpr]$/.test(location.hash))v=location.hash[1];onresize=()=>ver();ult=Date.now();ver();hora();
+if(/^#[ijprv]$/.test(location.hash))v=location.hash[1];onresize=()=>ver();ult=Date.now();ver();hora();
 (async function b(){const t=Date.now();try{await lee()}catch(e){console.error(e)}setTimeout(b,Math.max(200,1000-(Date.now()-t)))})();
 </script>
 </body>
