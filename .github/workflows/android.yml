@@ -36,8 +36,7 @@ jobs:
           SIDEDESK_STOREPASS: ${{ secrets.SIDEDESK_STOREPASS || 'sidedesk' }}
         run: |
           set -o pipefail
-          python android/build_apk.py --sdk "$ANDROID_HOME" 2>&1 | tee build.log || { echo "::error::$(tail -c 900 build.log | tr '
-' ' ')"; exit 1; }
+          python android/build_apk.py --sdk "$ANDROID_HOME" 2>&1 | tee build.log || { echo "::error::$(tail -c 900 build.log | tr '\n' ' ')"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: sidedesk-apk
