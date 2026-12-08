@@ -1,0 +1,28 @@
+# Personal data never goes to the repo
+config.json
+*.local.json
+*.log
+secrets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.spec
+
+# Android
+.gradle/
+local.properties
+android/**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store
