@@ -24,7 +24,7 @@ It is deliberately simple: useful as it comes, few settings, and very light on t
 | **Shortcuts** | Browser, file explorer, screenshot, lock the PC, fans to 100 %. |
 | **Alerts** | Windows notifications (and Claude's "finished / needs you") show on the tablet and make it vibrate. Choose which apps in Settings. |
 | **Screen** | The tablet screen turns off when the PC locks or shuts down, and back on when you come back. |
-| **Flights** | Flights in your calendar, and anybody else's flight you follow: take-off, where it is, landing time, when to leave for the airport (the tablet vibrates 15 min before) and when to leave to pick somebody up. The tab only shows up when a flight is close. |
+| **Flights** | Flights in your calendar, and anybody else's flight you follow: take-off, where it is, landing time, when to leave for the airport (the tablet vibrates 15 min before) and when to leave to pick somebody up. The tab shows up when there is a flight in the next 2 weeks. |
 | **Charge limit** *(root)* | Stops charging at 80 % and resumes at 70 %, so a tablet that is always plugged in keeps its battery. |
 
 Works **without root**. Root only adds the charge limit and a more reliable way to turn the screen off.
@@ -148,7 +148,7 @@ Es sencillo a propósito: útil tal como viene, pocos ajustes y muy ligero para 
 | **Atajos** | Navegador, explorador de archivos, recorte de pantalla, bloquear el PC y ventiladores al 100 %. |
 | **Avisos** | Las notificaciones de Windows (y los avisos de Claude de "he terminado / te necesito") salen en la tablet y la hacen vibrar. Eliges qué apps en Ajustes. |
 | **Pantalla** | La pantalla de la tablet se apaga cuando el PC se bloquea o se apaga, y se enciende cuando vuelves. |
-| **Vuelos** | Los vuelos de tu calendario y el vuelo de otra persona que sigas: despegue, por dónde va, hora de llegada, cuándo salir hacia el aeropuerto (la tablet vibra 15 min antes) y cuándo salir a recoger a alguien. La pestaña solo aparece cuando hay un vuelo cerca. |
+| **Vuelos** | Los vuelos de tu calendario y el vuelo de otra persona que sigas: despegue, por dónde va, hora de llegada, cuándo salir hacia el aeropuerto (la tablet vibra 15 min antes) y cuándo salir a recoger a alguien. La pestaña aparece cuando hay un vuelo en las próximas 2 semanas. |
 | **Límite de carga** *(root)* | Deja de cargar al 80 % y vuelve a cargar al 70 %, para que una tablet siempre enchufada conserve la batería. |
 
 Funciona **sin root**. El root solo añade el límite de carga y una forma más fiable de apagar la pantalla.

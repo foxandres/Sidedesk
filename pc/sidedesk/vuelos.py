@@ -16,7 +16,7 @@ HINT = re.compile(r'vuelo|flight|\bvol\b|flug|volo|✈|→|->|avi[oó]n|aeropuer
 FIRST = re.compile(r'^\W*([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{1,4})\b')     # 'TK1860 Madrid → Estambul'
 PAIR = re.compile(r'\b([A-Z]{3})\s*(?:-|–|→|->|>|\bto\b|\ba\b)\s*([A-Z]{3})\b')
 ONLY = re.compile(r'^\W*([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{1,4})\W*$')
-AHEAD = 3 * 86400            # a calendar flight shows up 3 days before
+AHEAD = 14 * 86400           # a calendar flight shows up 2 weeks before (as far as the calendar is read)
 FOLLOW = 36 * 3600           # a followed flight is dropped after 36 h
 NEAR = 100                   # km: an airport this close to home is "your" airport
 

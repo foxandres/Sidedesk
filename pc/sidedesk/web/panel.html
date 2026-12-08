@@ -418,7 +418,7 @@ function vuelos(){const L=D.vuelos||[],ya=Date.now()/1e3;q('#m').classList.toggl
   let big,sub;
   if(ai){big=f.eta?`Aterriza a las ${hm(f.eta)} (hora de aquí)`:'Está volando';sub=[f.alt?`Vuela a ${f.alt.toLocaleString('es-ES')} m`:'',f.vel?`a ${f.vel.toLocaleString('es-ES')} km/h`:''].filter(Boolean).join(' y ')+'.'}
   else if(fin){big=`Ha aterrizado en ${ciu(a)||'su destino'}`;sub='La pestaña desaparecerá sola dentro de un rato.'}
-  else if(f.sal&&f.sal>ya){big='Despega '+falta(Math.round((f.sal-ya)/60)).toLowerCase();sub='Sidedesk sigue el avión en directo desde 45 min antes del despegue.'}
+  else if(f.sal&&f.sal>ya){big=f.sal-ya>36*3600?`Despega el ${new Date(f.sal*1e3).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})} a las ${hm(f.sal)}`:'Despega '+falta(Math.round((f.sal-ya)/60)).toLowerCase();sub='Sidedesk sigue el avión en directo desde 45 min antes del despegue.'}
   else{big='Esperando a que despegue';sub='En cuanto el avión emita su posición, aparece aquí.'}
   const pasos=[['Despegue',!ai&&!fin],['En vuelo',ai],['Llegada',fin]];
   const tl=(t,x,mu)=>`<div class="tl${mu?' mu':''}"><div class="sm${mu?'':' muted'}">${t}</div><div class="lg b ell">${x}</div></div>`;
