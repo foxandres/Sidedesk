@@ -25,12 +25,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Signing key
+        id: key
         env:
           KEYSTORE_B64: ${{ secrets.SIDEDESK_KEYSTORE_B64 }}
         run: |
           # Releases are signed with the project key kept as a repository secret.
           # Without it (forks, pull requests) a throwaway key is made: fine for testing, not for updating an installed app.
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > android/sidedesk.keystore; fi
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > android/sidedesk.keystore; echo "real=true" >> "$GITHUB_OUTPUT"; fi
       - name: Build
         env:
           SIDEDESK_STOREPASS: ${{ secrets.SIDEDESK_STOREPASS || 'sidedesk' }}
@@ -42,7 +43,8 @@ jobs:
           name: sidedesk-apk
           path: android/build/sidedesk.apk
       - name: Attach to the release
-        if: github.event_name == 'release'
+        # only with the project key: an APK with a throwaway key could not update the app people already have
+        if: github.event_name == 'release' && steps.key.outputs.real == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" android/build/sidedesk.apk --clobber
