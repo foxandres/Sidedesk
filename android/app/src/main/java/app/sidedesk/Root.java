@@ -1,6 +1,5 @@
 package app.sidedesk;
 
-import java.io.File;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -9,15 +8,15 @@ final class Root {
     private Root() {}
 
     private static Boolean available;
+    private static long askedAt;
 
-    /** True if "su" exists and grants us access (asks the root manager the first time). */
+    /** True if "su" exists and grants us access (asks the root manager; a "no" is asked again after a minute). */
     static synchronized boolean available() {
-        if (available != null) return available;
-        boolean exists = false;
-        for (String p : new String[]{"/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su", "/debug_ramdisk/su"}) {
-            if (new File(p).exists()) { exists = true; break; }
-        }
-        available = exists && run("id") .contains("uid=0");
+        if (Boolean.TRUE.equals(available)) return true;
+        if (available != null && System.currentTimeMillis() - askedAt < 60_000) return false;
+        askedAt = System.currentTimeMillis();
+        // no file check first: Android may hide su from apps until it is run
+        available = run("id").contains("uid=0");
         return available;
     }
 

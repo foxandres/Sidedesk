@@ -32,9 +32,9 @@ final class ChargeLimit {
     ChargeLimit(Context c) { ctx = c; }
 
     synchronized boolean supported() {
-        if (!probed) {
+        if (!probed && Root.available()) {
             probed = true;
-            if (Root.available()) {
+            {
                 StringBuilder cmd = new StringBuilder();
                 for (String[] s : SWITCHES) cmd.append("[ -w ").append(s[0]).append(" ] && echo ").append(s[0]).append(";");
                 String out = Root.run(cmd.toString());
