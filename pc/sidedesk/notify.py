@@ -13,7 +13,17 @@ QUERY = ("select n.Id, h.PrimaryId, n.Payload from Notification n join Notificat
          "where n.Type = 'toast' and n.Id > ? order by n.Id")
 
 
+NICE = {'immersivecontrolpanel': 'Configuración de Windows', 'securityandmaintenance': 'Seguridad de Windows',
+        'shellexperiencehost': 'Windows', 'powershell': 'PowerShell', 'explorer': 'Explorador'}
+
+
 def app_name(aumid):
+    """A readable name for the app that sent the notification."""
+    raw = _raw_name(aumid)
+    return NICE.get(raw.lower(), raw)
+
+
+def _raw_name(aumid):
     """'Claude_xxx!Claude' -> 'Claude', 'com.squirrel.Discord.Discord' -> 'Discord', 'C:\\...\\app.exe' -> 'app'."""
     a = aumid.rsplit('\\', 1)[-1]
     pkg, _, entry = a.partition('!')

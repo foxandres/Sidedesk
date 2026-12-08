@@ -59,7 +59,7 @@ Press and hold the clock on the panel to open the tablet's **Settings**.
 ### Permissions the tablet asks for
 
 - **Turn the screen off with the PC**: Settings → *Turn the screen off with the PC* → **Allow**. This Android permission only allows locking the screen. It cannot see or delete anything.
-- **Root** *(optional)*: the first time Sidedesk asks, your root app (for example Magisk) shows a prompt. Accept it to use the charge limit.
+- **Root** *(optional)*: give Sidedesk root in your root app. In Magisk 31.1 or newer there is no pop‑up any more: open Magisk → **Superuser** tab → turn **Sidedesk** on. Older Magisk versions show a prompt the first time: accept it.
 - **Start with the tablet**: on Android 10 or newer, apps cannot open themselves at start‑up. Choose Sidedesk as the home screen in Settings and the tablet starts straight into the panel.
 
 ### Optional extras on the PC
@@ -151,7 +151,7 @@ Mantén pulsado el reloj del panel para abrir los **Ajustes** de la tablet.
 ### Permisos que pide la tablet
 
 - **Apagar la pantalla con el PC**: Ajustes → *Apagar la pantalla con el PC* → **Permitir**. Este permiso de Android solo sirve para bloquear la pantalla. No puede ver ni borrar nada.
-- **Root** *(opcional)*: la primera vez que Sidedesk lo pida, tu app de root (por ejemplo Magisk) muestra un aviso. Acéptalo para usar el límite de carga.
+- **Root** *(opcional)*: dale root a Sidedesk en tu app de root. En Magisk 31.1 o más nuevo ya no sale ningún aviso: abre Magisk → pestaña **Superusuario** → activa **Sidedesk**. Las versiones anteriores de Magisk muestran un aviso la primera vez: acéptalo.
 - **Arrancar con la tablet**: en Android 10 o más nuevo, las apps no pueden abrirse solas al encender. Elige Sidedesk como pantalla de inicio en Ajustes y la tablet arrancará directamente en el panel.
 
 ### Extras opcionales en el PC

@@ -478,7 +478,7 @@ def measure():
                 cpuM=round(sum(cpus) / len(cpus), 1) if cpus else None, cpuF=clk and clk.read(), gpuF=gf, vram=[gv, gvt], ram=system.ram(),
                 discos=d, fps=f, jugando=bool(game), auto=S['auto_game_tab'], hist={k: list(v) for k, v in H.items()}, limites=[ac.lim, ag.lim],
                 alertas=[n for n, on in (('cpu', ac.see(ct)), ('gpu', ag.see(gt))) if on], tiempo=E['tiempo'], micro=E.get('micro'),
-                bat=st.get('battery'), wifi=st.get('via') == 'wifi' and not st.get('plugged'), lim=st.get('charge_limit'),
+                bat=st.get('battery'), via=st.get('via'), wifi=st.get('via') == 'wifi' and not st.get('plugged'), lim=st.get('charge_limit'),
                 agenda=E.get('agenda'), agendaMal=E.get('agenda_mal', False),
                 vol=vol and {'v': vol['v'], 'mudo': vol['mudo']}, musica=media_now())
 
