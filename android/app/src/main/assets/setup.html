@@ -94,7 +94,7 @@ ol{color:var(--mut);padding-left:20px}ol li{margin:4px 0}
   <div class="card opt"><div class="t"><b data-t="adminTitle"></b><p data-t="adminText"></p></div>
     <div style="text-align:right"><div id="adminState" class="state"></div><button id="adminBtn" style="margin-top:8px" onclick="SidedeskApp.requestAdmin()" data-t="allow"></button></div></div>
   <div class="card opt" style="margin-top:10px"><div class="t"><b data-t="homeTitle"></b><p data-t="homeText"></p></div>
-    <div style="text-align:right"><div id="homeState" class="state"></div><button style="margin-top:8px" onclick="SidedeskApp.openHomeSettings()" data-t="open"></button></div></div>
+    <div style="text-align:right"><div id="homeState" class="state"></div><button id="homeBtn" style="margin-top:8px" onclick="SidedeskApp.openHomeSettings()" data-t="open"></button></div></div>
 
   <h2><span data-t="rootTitle"></span><span class="pill">ROOT</span></h2>
   <div class="card opt"><div class="t"><b data-t="limitTitle"></b><p id="limitText"></p></div><button id="limit" class="sw" onclick="toggleLimit()"></button></div>
@@ -150,7 +150,7 @@ function openSettings(){show('set');fill();ntLoad()}
 function fill(){I=JSON.parse(A.info());
   $('#connNow').textContent=!I.connected?L.connNone:I.via==='usb'?L.connUsbNow:L.connWifiNow;
   st('#usbState',I.usbDebug,L.usbOn,L.usbOff);st('#adminState',I.admin,L.on,L.off);$('#adminBtn').classList.toggle('hide',!!I.admin);
-  if(I.sdk<29&&!I.home){$('#homeState').textContent=L.homeNotNeeded;$('#homeState').className='state'}else st('#homeState',I.home,L.homeOn,L.homeOff);
+  const nh=I.sdk<29&&!I.home;$('#homeBtn').classList.toggle('hide',nh);if(nh){$('#homeState').textContent=L.homeNotNeeded;$('#homeState').className='state'}else st('#homeState',I.home,L.homeOn,L.homeOff);
   const l=$('#limit');l.disabled=!I.limitSupported;l.classList.toggle('on',!!I.limit);
   $('#limitText').textContent=!I.root?L.limitNoRoot:!I.limitSupported?L.limitNoSupport:L.limitOk;
   $('#pcName').textContent=I.pc||'';$('#toPanel').classList.toggle('hide',!I.connected)}
