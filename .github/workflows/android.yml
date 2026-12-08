@@ -1,0 +1,46 @@
+name: Android app
+
+on:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only used to attach the APK to a release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIDEDESK_KEYSTORE_B64 }}
+        run: |
+          # Releases are signed with the project key kept as a repository secret.
+          # Without it (forks, pull requests) a throwaway key is made: fine for testing, not for updating an installed app.
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > android/sidedesk.keystore; fi
+      - name: Build
+        env:
+          SIDEDESK_STOREPASS: ${{ secrets.SIDEDESK_STOREPASS || 'sidedesk' }}
+        run: python android/build_apk.py --sdk "$ANDROID_HOME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sidedesk-apk
+          path: android/build/sidedesk.apk
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" android/build/sidedesk.apk --clobber

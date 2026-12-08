@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_description">Permite a Sidedesk apagar la pantalla cuando tu PC se bloquea, se apaga o desaparece. No puede hacer nada más.</string>
+    <string name="notif_channel">Conexión con tu PC</string>
+    <string name="notif_connected">Conectado a %1$s</string>
+    <string name="notif_searching">Buscando tu PC…</string>
+</resources>

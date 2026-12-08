@@ -1,0 +1,6 @@
+# Only needed for the "now playing" card (song title and play/pause/next).
+# Everything else uses what already comes with Windows and Python.
+winrt-runtime
+winrt-Windows.Media.Control
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections

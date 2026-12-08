@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sidedesk</string>
+    <string name="admin_description">Lets Sidedesk turn the screen off when your PC locks, shuts down or goes away. It cannot do anything else.</string>
+    <string name="notif_channel">Connection to your PC</string>
+    <string name="notif_connected">Connected to %1$s</string>
+    <string name="notif_searching">Looking for your PC…</string>
+</resources>

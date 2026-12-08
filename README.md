@@ -3,18 +3,178 @@
 **Turn an old Android tablet into a practical side panel for your Windows PC.**
 **Convierte una tablet Android vieja en un panel lateral práctico para tu PC con Windows.**
 
-> 🚧 Work in progress / En construcción. The first version is being built right now.
+[English](#english) · [Español](#español)
 
-Sidedesk shows what matters while you work or play — temperatures, fans, FPS, media, volume,
-your calendar, the weather — and turns the tablet into a touchpad and keyboard for the PC.
-It is deliberately simple: useful by default, few settings, light on resources.
+---
 
-- Connects over **Wi‑Fi** (any tablet, no setup) or over the **USB cable** (more stable, lower latency).
-- Works **without root**. Root unlocks optional extras (charge limit, smarter screen control).
-- Windows 10/11 + Android 8 or newer.
+## English
 
-Full guide coming soon.
+Sidedesk shows what matters while you work or play, and turns the tablet into a touchpad for the PC.
+It is deliberately simple: useful as it comes, few settings, and very light on the PC
+(about 0.02 % CPU and 50 MB of memory while the panel is on screen).
 
-## License
+### What it does
+
+| | |
+|---|---|
+| **Panel** | Clock, weather, today's calendar (Apple iCloud), the song that is playing with play/pause/next, volume, mute and microphone. |
+| **Game tab** | CPU and GPU load and temperature, video memory, fans, FPS of the game in front. Opens by itself when a game starts. |
+| **Processes** | What is using the PC, with a button to close or end it. |
+| **Touchpad** | Move the mouse, click, scroll and type from the tablet. |
+| **Shortcuts** | Browser, file explorer, screenshot, lock the PC, fans to 100 %. |
+| **Alerts** | Windows notifications (and Claude's "finished / needs you") show on the tablet and make it vibrate. Choose which apps in Settings. |
+| **Screen** | The tablet screen turns off when the PC locks or shuts down, and back on when you come back. |
+| **Charge limit** *(root)* | Stops charging at 80 % and resumes at 70 %, so a tablet that is always plugged in keeps its battery. |
+
+Works **without root**. Root only adds the charge limit and a more reliable way to turn the screen off.
+
+### What you need
+
+- A Windows 10 or 11 PC.
+- An Android tablet with Android 8 or newer.
+- Both on the same Wi‑Fi, or joined by a USB cable.
+
+### 1. On the PC
+
+1. Install **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/). In the installer, tick **Add python.exe to PATH**.
+2. Download Sidedesk: the green **Code** button on this page → **Download ZIP**, and unzip it somewhere it can stay (for example `Documents\Sidedesk`).
+3. Open the `pc` folder, right‑click **install.ps1** → **Run with PowerShell**.
+4. If Windows asks whether Python may use private networks, choose **Allow**. The tablet connects through it.
+
+Sidedesk now runs in the background and starts with Windows. There is no window: everything is on the tablet.
+
+### 2. On the tablet
+
+1. Download **sidedesk.apk** from the [Releases](https://github.com/foxandres/Sidedesk/releases) page and open it. Android will ask to allow installing apps from that source: allow it.
+2. Open **Sidedesk**. Your PC appears in the list: tap it.
+3. The PC shows a **6‑digit code**. Type it on the tablet. Done: the panel appears.
+
+Press and hold the clock on the panel to open the tablet's **Settings**.
+
+### Wi‑Fi or cable?
+
+- **Wi‑Fi** works on any tablet with nothing to prepare. If the PC's address changes, the app finds it again.
+- **USB cable** (optional) is steadier and the touchpad responds faster. Turn on *Developer options → USB debugging* on the tablet and accept the prompt when you plug it in. The PC needs [adb](https://developer.android.com/tools/releases/platform-tools) (Sidedesk finds it by itself if it is installed). If you unplug the cable, it carries on over Wi‑Fi.
+
+### Permissions the tablet asks for
+
+- **Turn the screen off with the PC**: Settings → *Turn the screen off with the PC* → **Allow**. This Android permission only allows locking the screen. It cannot see or delete anything.
+- **Root** *(optional)*: the first time Sidedesk asks, your root app (for example Magisk) shows a prompt. Accept it to use the charge limit.
+- **Start with the tablet**: on Android 10 or newer, apps cannot open themselves at start‑up. Choose Sidedesk as the home screen in Settings and the tablet starts straight into the panel.
+
+### Optional extras on the PC
+
+- **Calendar**: run `pc\sidedesk\calendar_setup.pyw` and sign in with an Apple [app‑specific password](https://support.apple.com/102654). Sidedesk only reads the calendar, and the password stays in the Windows Credential Manager.
+- **Weather**: set your town in `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). A picker in Settings is coming.
+- **CPU temperature on some motherboards** that Windows does not report: `pc\sensor\SensorCPU.cs` is a small helper based on [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) that needs administrator rights.
+- **FPS** uses PresentMon. AMD's driver already includes it; otherwise put `PresentMon.exe` in a `tools` folder next to `pc`.
+
+### Privacy and security
+
+- Everything stays on your network. Sidedesk talks to no server, except Open‑Meteo for the weather and Apple for your calendar if you turn them on.
+- Only paired tablets can use the panel. Pairing needs the code shown on the PC's own screen. Each tablet gets its own key, and the PC keeps only a fingerprint of it.
+- To remove a tablet, use *Forget* in the tablet's Settings.
+
+### Files
+
+- Settings: `%APPDATA%\Sidedesk\config.json`
+- Log: `%LOCALAPPDATA%\Sidedesk\sidedesk.log`
+- Uninstall: `pc\install.ps1 -Remove`, then delete the folder. On the tablet, uninstall the app as usual.
+
+### For developers
+
+```
+pc/          Windows side, Python with no required packages (winrt only for media)
+  sidedesk/  the server: panel, pairing, device channel, sensors, alerts
+android/     the app: one WebView plus a background service, plain Java, no libraries
+  build_apk.py   builds the APK with only the Android SDK tools, no Gradle
+```
+
+Build the app: `python android/build_apk.py --sdk <path to the Android SDK>` (JDK 11 or newer). The APK is in `android/build/`.
+The first build creates `android/sidedesk.keystore`. Keep it: updates must be signed with the same key.
+GitHub Actions builds the APK on every change and attaches it to each release.
+
+The protocol is plain HTTP on port 8770 (`SIDEDESK_PORT`), with UDP discovery on 8771.
+The tablet keeps one long‑poll open (`/api/device/wait`) to receive orders such as screen, vibrate and alerts.
+
+---
+
+## Español
+
+Sidedesk muestra lo importante mientras trabajas o juegas, y convierte la tablet en un ratón táctil para el PC.
+Es sencillo a propósito: útil tal como viene, pocos ajustes y muy ligero para el PC
+(sobre un 0,02 % de CPU y 50 MB de memoria con el panel en pantalla).
+
+### Qué hace
+
+| | |
+|---|---|
+| **Panel** | Hora, tiempo, la agenda de hoy (Apple iCloud), la canción que suena con pausa/siguiente, volumen, silencio y micrófono. |
+| **Pestaña de juego** | Uso y temperatura de CPU y gráfica, memoria de vídeo, ventiladores y FPS del juego que tienes delante. Se abre sola al empezar un juego. |
+| **Procesos** | Qué está usando el PC, con un botón para cerrarlo o terminarlo. |
+| **Ratón táctil** | Mueve el ratón, haz clic, desplázate y escribe desde la tablet. |
+| **Atajos** | Navegador, explorador de archivos, recorte de pantalla, bloquear el PC y ventiladores al 100 %. |
+| **Avisos** | Las notificaciones de Windows (y los avisos de Claude de "he terminado / te necesito") salen en la tablet y la hacen vibrar. Eliges qué apps en Ajustes. |
+| **Pantalla** | La pantalla de la tablet se apaga cuando el PC se bloquea o se apaga, y se enciende cuando vuelves. |
+| **Límite de carga** *(root)* | Deja de cargar al 80 % y vuelve a cargar al 70 %, para que una tablet siempre enchufada conserve la batería. |
+
+Funciona **sin root**. El root solo añade el límite de carga y una forma más fiable de apagar la pantalla.
+
+### Qué necesitas
+
+- Un PC con Windows 10 u 11.
+- Una tablet con Android 8 o más nuevo.
+- Los dos en la misma red Wi‑Fi, o unidos por un cable USB.
+
+### 1. En el PC
+
+1. Instala **Python 3.10 o más nuevo** desde [python.org](https://www.python.org/downloads/). En el instalador, marca **Add python.exe to PATH**.
+2. Descarga Sidedesk: botón verde **Code** de esta página → **Download ZIP**, y descomprímelo en un sitio donde pueda quedarse (por ejemplo `Documentos\Sidedesk`).
+3. Abre la carpeta `pc`, clic derecho en **install.ps1** → **Ejecutar con PowerShell**.
+4. Si Windows pregunta si Python puede usar redes privadas, elige **Permitir**. La tablet se conecta por ahí.
+
+Sidedesk queda funcionando en segundo plano y arranca con Windows. No tiene ventana: todo está en la tablet.
+
+### 2. En la tablet
+
+1. Descarga **sidedesk.apk** desde la página de [Releases](https://github.com/foxandres/Sidedesk/releases) y ábrelo. Android pedirá permiso para instalar apps de ese origen: permítelo.
+2. Abre **Sidedesk**. Tu PC aparece en la lista: tócalo.
+3. El PC muestra un **código de 6 cifras**. Escríbelo en la tablet. Listo: aparece el panel.
+
+Mantén pulsado el reloj del panel para abrir los **Ajustes** de la tablet.
+
+### ¿Wi‑Fi o cable?
+
+- **Wi‑Fi** funciona en cualquier tablet sin preparar nada. Si cambia la dirección del PC, la app lo vuelve a encontrar.
+- **Cable USB** (opcional): más estable y el ratón táctil responde más rápido. Activa *Opciones de desarrollador → Depuración USB* en la tablet y acepta el aviso al enchufarla. El PC necesita [adb](https://developer.android.com/tools/releases/platform-tools) (Sidedesk lo encuentra solo si está instalado). Si quitas el cable, sigue por Wi‑Fi.
+
+### Permisos que pide la tablet
+
+- **Apagar la pantalla con el PC**: Ajustes → *Apagar la pantalla con el PC* → **Permitir**. Este permiso de Android solo sirve para bloquear la pantalla. No puede ver ni borrar nada.
+- **Root** *(opcional)*: la primera vez que Sidedesk lo pida, tu app de root (por ejemplo Magisk) muestra un aviso. Acéptalo para usar el límite de carga.
+- **Arrancar con la tablet**: en Android 10 o más nuevo, las apps no pueden abrirse solas al encender. Elige Sidedesk como pantalla de inicio en Ajustes y la tablet arrancará directamente en el panel.
+
+### Extras opcionales en el PC
+
+- **Calendario**: ejecuta `pc\sidedesk\calendar_setup.pyw` y entra con una [contraseña específica de app](https://support.apple.com/es-es/102654) de Apple. Sidedesk solo lee el calendario, y la contraseña se guarda en el Administrador de credenciales de Windows.
+- **Tiempo**: pon tu ciudad en `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). Pronto podrás elegirla en Ajustes.
+- **Temperatura de la CPU en placas** que Windows no informa: `pc\sensor\SensorCPU.cs` es un pequeño ayudante basado en [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) que necesita permisos de administrador.
+- **FPS**: usa PresentMon. El driver de AMD ya lo trae; si no, pon `PresentMon.exe` en una carpeta `tools` junto a `pc`.
+
+### Privacidad y seguridad
+
+- Todo se queda en tu red. Sidedesk no habla con ningún servidor, salvo Open‑Meteo para el tiempo y Apple para tu calendario si los activas.
+- Solo las tablets emparejadas pueden usar el panel. Emparejar exige el código que sale en la pantalla del propio PC. Cada tablet tiene su propia clave, y el PC solo guarda una huella de ella.
+- Para quitar una tablet, usa *Olvidar* en los Ajustes de la tablet.
+
+### Archivos
+
+- Ajustes: `%APPDATA%\Sidedesk\config.json`
+- Registro: `%LOCALAPPDATA%\Sidedesk\sidedesk.log`
+- Desinstalar: `pc\install.ps1 -Remove` y borra la carpeta. En la tablet, desinstala la app como cualquier otra.
+
+---
+
+## License / Licencia
 
 [MIT](LICENSE)

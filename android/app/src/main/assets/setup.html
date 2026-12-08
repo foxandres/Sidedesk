@@ -1,0 +1,166 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sidedesk</title>
+<style>
+:root{--bg:#0d0f14;--card:#151923;--line:#232a38;--tx:#eef1f6;--mut:#8f98aa;--acc:#5b8cff;--ok:#3ccf91;--warn:#ffb547}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+body{display:flex;justify-content:center;overflow:auto}
+main{width:min(980px,100%);padding:34px 36px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+header svg{width:40px;height:40px}
+header b{font-size:24px;font-weight:600;letter-spacing:-.01em}
+header span{color:var(--mut);font-size:14px;margin-left:auto}
+h1{font-size:30px;font-weight:600;letter-spacing:-.015em;margin-bottom:8px}
+h2{font-size:15px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:28px 0 10px}
+p{color:var(--mut)}p b{color:var(--tx);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.row{display:flex;align-items:center;gap:14px}
+.pc{cursor:pointer;transition:border-color .15s}.pc:active{border-color:var(--acc)}
+.pc .ic{width:44px;height:44px;border-radius:12px;background:#1d2433;display:grid;place-items:center;flex:none}
+.pc .ic svg{width:24px;height:24px}
+.pc b{display:block;font-size:18px}.pc small{color:var(--mut)}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#1d2433;color:var(--mut);margin-left:auto;white-space:nowrap}
+.tag.usb{background:rgba(60,207,145,.14);color:var(--ok)}.tag.wifi{background:rgba(91,140,255,.15);color:var(--acc)}
+button{font:inherit;color:var(--tx);background:#1d2433;border:1px solid var(--line);border-radius:12px;padding:11px 18px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:active{transform:translateY(1px)}
+input{font:inherit;color:var(--tx);background:#0f131b;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
+input:focus{border-color:var(--acc)}
+#code{font-size:46px;letter-spacing:.35em;text-align:center;width:330px;padding:12px 0 12px .35em;font-variant-numeric:tabular-nums}
+.muted{color:var(--mut)}.err{color:#ff6b6b;min-height:24px;margin-top:10px}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+.opt{display:flex;gap:16px;align-items:flex-start}
+.opt .t{flex:1}.opt .t b{display:block;margin-bottom:3px}.opt .t p{font-size:14.5px}
+.state{font-size:13px;font-weight:600;white-space:nowrap}.state.on{color:var(--ok)}.state.off{color:var(--warn)}
+.sw{width:52px;height:30px;border-radius:99px;background:#2a3142;position:relative;flex:none;border:0;padding:0}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#cfd5e1;transition:.15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:25px;background:#fff}
+.sw[disabled]{opacity:.35}
+.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--warn);border:1px solid rgba(255,181,71,.4);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.hide{display:none!important}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+ol{color:var(--mut);padding-left:20px}ol li{margin:4px 0}
+@media (max-width:760px){.grid{grid-template-columns:1fr}main{padding:22px}}
+</style></head><body><main>
+<header>
+<svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#151923"/><path d="M30 38h34a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H30a3 3 0 0 1-3-3V41a3 3 0 0 1 3-3zM40 72h14M47 66v6" fill="none" stroke="#E8ECF3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="70.5" y="44" width="12" height="27" rx="2.5" fill="#5B8CFF"/></svg>
+<b>Sidedesk</b><span id="ver"></span>
+</header>
+
+<!-- 1. find the PC -->
+<section id="find" class="hide">
+  <h1 data-t="findTitle"></h1>
+  <p data-t="findText"></p>
+  <h2 data-t="found"></h2>
+  <div id="list" class="grid"></div>
+  <div id="searching" class="row card" style="margin-top:14px"><div class="spin"></div><span data-t="searching"></span></div>
+  <div class="actions"><button onclick="search()" data-t="again"></button></div>
+  <h2 data-t="manual"></h2>
+  <div class="row"><input id="ip" placeholder="192.168.1.20" inputmode="decimal" style="width:240px"><button onclick="manual()" data-t="connect"></button></div>
+  <div id="ipErr" class="err"></div>
+  <h2 data-t="noPc"></h2>
+  <ol><li data-t="step1"></li><li data-t="step2"></li><li data-t="step3"></li></ol>
+</section>
+
+<!-- 2. type the code -->
+<section id="pair" class="hide">
+  <h1 data-t="codeTitle"></h1>
+  <p id="codeText"></p>
+  <div class="row" style="margin-top:26px"><input id="code" maxlength="6" inputmode="numeric" autocomplete="off"></div>
+  <div id="codeErr" class="err"></div>
+  <div class="actions"><button class="main" onclick="finish()" data-t="connect"></button><button onclick="show('find');search()" data-t="back"></button></div>
+</section>
+
+<!-- 3. paired, PC not answering -->
+<section id="wait" class="hide">
+  <div class="row"><div class="spin"></div><h1 id="waitTitle" style="margin:0"></h1></div>
+  <p style="margin-top:12px" data-t="waitText"></p>
+  <div class="actions"><button onclick="openSettings()" data-t="settings"></button></div>
+</section>
+
+<!-- 4. settings -->
+<section id="set" class="hide">
+  <div class="row"><h1 style="margin:0" data-t="settings"></h1><button id="toPanel" class="main" style="margin-left:auto" onclick="SidedeskApp.closeSetup()" data-t="backPanel"></button></div>
+
+  <h2 data-t="conn"></h2>
+  <div class="card opt"><div class="t"><b id="connNow"></b><p data-t="connWifi"></p></div><span class="tag wifi">Wi-Fi</span></div>
+  <div class="card opt" style="margin-top:10px"><div class="t"><b data-t="cableTitle"></b><p data-t="cableText"></p></div>
+    <div style="text-align:right"><div id="usbState" class="state"></div><button style="margin-top:8px" onclick="SidedeskApp.openDeveloperSettings()" data-t="open"></button></div></div>
+
+  <h2 data-t="screen"></h2>
+  <div class="card opt"><div class="t"><b data-t="adminTitle"></b><p data-t="adminText"></p></div>
+    <div style="text-align:right"><div id="adminState" class="state"></div><button id="adminBtn" style="margin-top:8px" onclick="SidedeskApp.requestAdmin()" data-t="allow"></button></div></div>
+  <div class="card opt" style="margin-top:10px"><div class="t"><b data-t="homeTitle"></b><p data-t="homeText"></p></div>
+    <div style="text-align:right"><div id="homeState" class="state"></div><button style="margin-top:8px" onclick="SidedeskApp.openHomeSettings()" data-t="open"></button></div></div>
+
+  <h2><span data-t="rootTitle"></span><span class="pill">ROOT</span></h2>
+  <div class="card opt"><div class="t"><b data-t="limitTitle"></b><p id="limitText"></p></div><button id="limit" class="sw" onclick="toggleLimit()"></button></div>
+
+  <h2 data-t="ntTitle"></h2>
+  <div class="card"><div class="opt"><div class="t"><b data-t="ntOn"></b><p data-t="ntText"></p></div><button id="ntOn" class="sw" onclick="ntSet('enabled')"></button></div>
+    <div class="opt" style="margin-top:14px"><div class="t"><b data-t="ntVib"></b></div><button id="ntVib" class="sw" onclick="ntSet('vibrate')"></button></div>
+    <div class="opt" style="margin-top:14px"><div class="t"><b>Claude</b><p data-t="ntClaude"></p></div><button id="ntClaude" class="sw" onclick="ntSet('claude')"></button></div>
+    <p class="muted" style="margin:18px 0 4px" data-t="ntApps"></p><div id="ntApps"></div></div>
+
+  <h2 data-t="pcTitle"></h2>
+  <div class="card opt"><div class="t"><b id="pcName"></b><p data-t="forgetText"></p></div><button onclick="forget()" data-t="forget"></button></div>
+</section>
+</main>
+<script>
+const T={
+es:{findTitle:'Conecta con tu PC',findText:'Abre Sidedesk en tu PC con Windows. La tablet y el PC deben estar en la misma red Wi-Fi, o unidos por el cable USB.',found:'PCs encontrados',searching:'Buscando…',again:'Buscar otra vez',manual:'¿No aparece? Escribe la dirección del PC',connect:'Conectar',noPc:'¿Todavía no tienes Sidedesk en el PC?',step1:'En el PC, descarga Sidedesk desde github.com/foxandres/Sidedesk.',step2:'Sigue los pasos de esa página para abrirlo en el PC.',step3:'Vuelve aquí: tu PC aparecerá en la lista.',codeTitle:'Escribe el código',codeTextA:'Tu PC',codeTextB:'muestra ahora un código de 6 cifras. Escríbelo aquí.',back:'Atrás',wrong:'Código incorrecto. Revisa el que sale en el PC.',noAnswer:'Ese PC no responde. ¿Está Sidedesk abierto?',notFound:'No hay ningún Sidedesk en esa dirección.',waitTitleA:'Buscando a',waitText:'Comprueba que el PC está encendido y que Sidedesk está abierto. Si la tablet y el PC están en la misma red o unidos por cable, el panel volverá solo.',settings:'Ajustes',backPanel:'Volver al panel',conn:'Conexión',connWifiNow:'Conectado por Wi-Fi',connUsbNow:'Conectado por cable USB',connNone:'Sin conexión ahora',connWifi:'Funciona en cualquier tablet, sin preparar nada. Si cambia la dirección del PC, la app la encuentra sola.',cableTitle:'Cable USB (opcional)',cableText:'Si la tablet está enchufada al PC, el cable puede llevar también la conexión: más estable, con menos retraso en el ratón y sin depender del Wi-Fi. Si quitas el cable, sigue por Wi-Fi sin cortarse. Para activarlo: Opciones de desarrollador → Depuración USB, y acepta el aviso que sale al enchufarla.',open:'Abrir',usbOn:'Depuración USB activada',usbOff:'Desactivada',screen:'Pantalla',adminTitle:'Apagar la pantalla con el PC',adminText:'Al bloquear o apagar el PC, la tablet apaga su pantalla, y la enciende al volver. Android pide un permiso que solo sirve para eso: no puede borrar ni ver nada.',allow:'Permitir',on:'Activado',off:'Sin activar',homeTitle:'Abrir Sidedesk al encender la tablet',homeText:'En Android 10 o más nuevo, las apps no pueden abrirse solas al arrancar. Elige Sidedesk como pantalla de inicio y la tablet arrancará directamente en el panel.',homeOn:'Es la pantalla de inicio',homeOff:'No es la pantalla de inicio',homeNotNeeded:'No hace falta en esta versión de Android',rootTitle:'Extras con root',limitTitle:'Límite de carga (80 %)',limitOk:'Deja de cargar al 80 % y vuelve a cargar al 70 %. Alarga mucho la vida de la batería si la tablet está siempre enchufada.',limitNoRoot:'Necesita una tablet con root. Sin root, todo lo demás funciona igual.',limitNoSupport:'Esta tablet no tiene un interruptor de carga que Sidedesk conozca.',pcTitle:'PC emparejado',forget:'Olvidar',forgetText:'Desconecta esta tablet de ese PC. Para volver a usarlo, tendrás que poner otra vez el código.',forgetAsk:'¿Olvidar este PC?',ntTitle:'Avisos',ntOn:'Avisos del PC',ntText:'Cuando llega una notificación al PC, la tablet la muestra un momento.',ntVib:'Vibrar',ntClaude:'Cuando Claude termina o necesita que respondas.',ntApps:'Apps que han avisado (desmarca las que no quieras):',ntNone:'Todavía ninguna. Aparecerán aquí según vayan avisando.',ntOff:'Conecta con el PC para cambiar los avisos.'},
+en:{findTitle:'Connect to your PC',findText:'Open Sidedesk on your Windows PC. The tablet and the PC must be on the same Wi-Fi network, or joined by the USB cable.',found:'PCs found',searching:'Searching…',again:'Search again',manual:'Not listed? Type the PC’s address',connect:'Connect',noPc:'Don’t have Sidedesk on the PC yet?',step1:'On the PC, download Sidedesk from github.com/foxandres/Sidedesk.',step2:'Follow the steps on that page to start it on the PC.',step3:'Come back here: your PC will show up in the list.',codeTitle:'Type the code',codeTextA:'Your PC',codeTextB:'is now showing a 6-digit code. Type it here.',back:'Back',wrong:'Wrong code. Check the one on the PC.',noAnswer:'That PC is not answering. Is Sidedesk open?',notFound:'There is no Sidedesk at that address.',waitTitleA:'Looking for',waitText:'Check that the PC is on and Sidedesk is open. If the tablet and the PC share the network or the cable, the panel will come back by itself.',settings:'Settings',backPanel:'Back to the panel',conn:'Connection',connWifiNow:'Connected over Wi-Fi',connUsbNow:'Connected through the USB cable',connNone:'Not connected right now',connWifi:'Works on any tablet with no setup. If the PC’s address changes, the app finds it again by itself.',cableTitle:'USB cable (optional)',cableText:'If the tablet is plugged into the PC, the cable can carry the connection too: steadier, lower touchpad latency and no need for Wi-Fi. Unplug it and it carries on over Wi-Fi without a break. To turn it on: Developer options → USB debugging, then accept the prompt when you plug it in.',open:'Open',usbOn:'USB debugging on',usbOff:'Off',screen:'Screen',adminTitle:'Turn the screen off with the PC',adminText:'When the PC locks or shuts down, the tablet turns its screen off, and back on when you return. Android asks for a permission that only allows that: it cannot see or delete anything.',allow:'Allow',on:'On',off:'Not on',homeTitle:'Open Sidedesk when the tablet starts',homeText:'On Android 10 or newer, apps cannot open themselves at start-up. Choose Sidedesk as the home screen and the tablet will start straight into the panel.',homeOn:'It is the home screen',homeOff:'Not the home screen',homeNotNeeded:'Not needed on this Android version',rootTitle:'Root extras',limitTitle:'Charge limit (80 %)',limitOk:'Stops charging at 80 % and starts again at 70 %. Makes the battery last much longer on a tablet that is always plugged in.',limitNoRoot:'Needs a rooted tablet. Without root everything else works the same.',limitNoSupport:'This tablet has no charging switch Sidedesk knows about.',pcTitle:'Paired PC',forget:'Forget',forgetText:'Disconnects this tablet from that PC. To use it again you will type the code again.',forgetAsk:'Forget this PC?',ntTitle:'Alerts',ntOn:'PC alerts',ntText:'When a notification reaches the PC, the tablet shows it for a moment.',ntVib:'Vibrate',ntClaude:'When Claude finishes or needs your answer.',ntApps:'Apps that have sent alerts (untick the ones you do not want):',ntNone:'None yet. They will show up here as they send alerts.',ntOff:'Connect to the PC to change the alerts.'}};
+const A=window.SidedeskApp, $=s=>document.querySelector(s);
+let saved='';try{saved=localStorage.getItem('lang')||''}catch(e){}
+let I=JSON.parse(A?A.info():'{}'), L=T[saved]||T[(I.lang||navigator.language||'en').slice(0,2)]||T.en, chosen=null, view=null;
+function texts(){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]||'')}
+texts();
+function useLang(l){if(!T[l]||T[l]===L)return;L=T[l];try{localStorage.setItem('lang',l)}catch(e){}texts();if(view==='set')fill()}
+$('#ver').textContent='v'+(I.version||'');
+const PCI='<svg viewBox="0 0 24 24" fill="none" stroke="#cfd6e4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+function show(id){view=id;['find','pair','wait','set'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function search(){$('#searching').classList.remove('hide');A.discover('found')}
+window.found=list=>{$('#searching').classList.add('hide');
+  $('#list').innerHTML=list.map((p,i)=>`<div class="card row pc" onclick="pick(${i})"><div class="ic">${PCI}</div><div><b>${esc(p.name)}</b><small>${p.via==='usb'?'USB':esc(p.ip)}</small></div><span class="tag ${p.via}">${p.via==='usb'?'Cable':'Wi-Fi'}</span></div>`).join('')
+    ||`<p class="muted">${L.searching}</p>`;window._l=list;if(!list.length)setTimeout(()=>view==='find'&&search(),4000)};
+window.pick=i=>start(window._l[i]);
+function manual(){const ip=$('#ip').value.trim();if(!ip)return;$('#ipErr').textContent='';A.probe(ip,'probed')}
+window.probed=p=>p?start(p):($('#ipErr').textContent=L.notFound);
+function start(p){chosen=p;A.pairStart(p.ip,p.port,p.name,'started')}
+window.started=r=>{if(!r.ok){$('#ipErr').textContent=L.noAnswer;return}
+  $('#codeText').innerHTML=`${L.codeTextA} <b>${esc(chosen.name)}</b> ${L.codeTextB}`;$('#code').value='';$('#codeErr').textContent='';show('pair');$('#code').focus()};
+$('#code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)finish()});
+function finish(){const c=$('#code').value;if(c.length!==6)return;A.pairFinish(c,'finished')}
+window.finished=r=>{if(r.ok){$('#code').blur();refresh()}else{$('#codeErr').textContent=L.wrong;$('#code').value=''}};
+let N=null;
+function ntLoad(body){if(A.pcSettings)A.pcSettings(body||'','ntGot')}
+window.ntGot=r=>{N=r&&r.notifications;const ok=!!N;if(r&&r.language)useLang(r.language.slice(0,2));
+  ['ntOn','ntVib','ntClaude'].forEach(i=>$('#'+i).disabled=!ok);
+  if(!ok){$('#ntApps').innerHTML=`<p class="muted">${L.ntOff}</p>`;return}
+  $('#ntOn').classList.toggle('on',N.enabled!==false);$('#ntVib').classList.toggle('on',N.vibrate!==false);$('#ntClaude').classList.toggle('on',N.claude!==false);
+  const k=Object.keys(N.apps||{}).sort((x,y)=>x.localeCompare(y));
+  $('#ntApps').innerHTML=k.length?k.map(a=>`<div class="opt" style="margin-top:10px;align-items:center"><div class="t"><b>${esc(a)}</b></div><button class="sw${N.apps[a]?' on':''}" data-a="${esc(a)}" onclick="ntApp(this)"></button></div>`).join(''):`<p class="muted">${L.ntNone}</p>`};
+function ntSet(k){if(!N)return;const v=N[k]===false;ntLoad(JSON.stringify({notifications:{[k]:v}}))}
+function ntApp(b){if(!N)return;const a=b.dataset.a;ntLoad(JSON.stringify({notifications:{apps:{[a]:!N.apps[a]}}}))}
+function openSettings(){show('set');fill();ntLoad()}
+function fill(){I=JSON.parse(A.info());
+  $('#connNow').textContent=!I.connected?L.connNone:I.via==='usb'?L.connUsbNow:L.connWifiNow;
+  st('#usbState',I.usbDebug,L.usbOn,L.usbOff);st('#adminState',I.admin,L.on,L.off);$('#adminBtn').classList.toggle('hide',!!I.admin);
+  if(I.sdk<29&&!I.home){$('#homeState').textContent=L.homeNotNeeded;$('#homeState').className='state'}else st('#homeState',I.home,L.homeOn,L.homeOff);
+  const l=$('#limit');l.disabled=!I.limitSupported;l.classList.toggle('on',!!I.limit);
+  $('#limitText').textContent=!I.root?L.limitNoRoot:!I.limitSupported?L.limitNoSupport:L.limitOk;
+  $('#pcName').textContent=I.pc||'';$('#toPanel').classList.toggle('hide',!I.connected)}
+function st(s,on,a,b){const e=$(s);e.textContent=on?a:b;e.className='state '+(on?'on':'off')}
+function toggleLimit(){A.setChargeLimit(!I.limit);setTimeout(fill,600)}
+function forget(){if(confirm(L.forgetAsk))A.unpair()}
+window.refresh=()=>{I=JSON.parse(A.info());
+  if(view==='set'){fill();return}
+  if(!I.paired){if(view!=='find'&&view!=='pair'){show('find');search()}return}
+  if(!I.connected){$('#waitTitle').textContent=`${L.waitTitleA} ${I.pc}…`;show('wait')}
+  else openSettings()};               // paired and connected: we are here because the settings were opened
+document.addEventListener('visibilitychange',()=>!document.hidden&&view==='set'&&fill());
+refresh();setInterval(()=>view==='wait'&&refresh(),3000);
+</script></body></html>
