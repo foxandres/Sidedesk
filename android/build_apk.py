@@ -5,7 +5,7 @@
 Needs: a JDK (javac, keytool), and in the SDK one platforms/android-XX and one build-tools/YY.
 Signs with android/sidedesk.keystore, created on first use (keep it: updates must be signed with the same key).
 """
-import argparse, glob, os, shutil, subprocess, sys, zipfile
+import argparse, glob, os, re, shutil, subprocess, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, 'app', 'src', 'main')
@@ -13,10 +13,13 @@ OUT = os.path.join(HERE, 'build')
 WIN = os.name == 'nt'
 
 
-def latest(pattern):
-    found = sorted(glob.glob(pattern), key=lambda p: [int(x) if x.isdigit() else x for x in os.path.basename(p).replace('-', '.').split('.')])
+def latest(pattern, needs):
+    """The newest folder matching pattern that contains the file needs (numbers compared as numbers)."""
+    def key(p):
+        return [(0, int(x), '') if x.isdigit() else (1, 0, x) for x in re.split(r'[-.]', os.path.basename(p))]
+    found = sorted((p for p in glob.glob(pattern) if glob.glob(os.path.join(p, needs))), key=key)
     if not found:
-        sys.exit(f'not found: {pattern}')
+        sys.exit(f'not found: {os.path.join(pattern, needs)}')
     return found[-1]
 
 
@@ -48,8 +51,9 @@ def main():
     a = ap.parse_args()
     if not a.sdk:
         sys.exit('Pass --sdk or set ANDROID_HOME')
-    jar = os.path.join(latest(os.path.join(a.sdk, 'platforms', 'android-*')), 'android.jar')
-    bt = latest(os.path.join(a.sdk, 'build-tools', '*'))
+    jar = os.path.join(latest(os.path.join(a.sdk, 'platforms', 'android-*'), 'android.jar'), 'android.jar')
+    bt = latest(os.path.join(a.sdk, 'build-tools', '*'), 'aapt2*')
+    print('using', jar, bt)
     ext = '.exe' if WIN else ''
     aapt2, zipalign = os.path.join(bt, 'aapt2' + ext), os.path.join(bt, 'zipalign' + ext)
     d8 = os.path.join(bt, 'd8.bat' if WIN else 'd8')

@@ -16,12 +16,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Signing key
@@ -34,7 +34,10 @@ jobs:
       - name: Build
         env:
           SIDEDESK_STOREPASS: ${{ secrets.SIDEDESK_STOREPASS || 'sidedesk' }}
-        run: python android/build_apk.py --sdk "$ANDROID_HOME"
+        run: |
+          set -o pipefail
+          python android/build_apk.py --sdk "$ANDROID_HOME" 2>&1 | tee build.log || { echo "::error::$(tail -c 900 build.log | tr '
+' ' ')"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: sidedesk-apk
