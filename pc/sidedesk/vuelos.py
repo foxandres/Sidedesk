@@ -220,6 +220,9 @@ class Flights:
         self.send = send
         while True:
             try:
+                if not S['flights_on']:
+                    self.list, busy = [], False
+                    self.ev.wait(); self.ev.clear(); continue
                 busy = self.look(events())
             except Exception as e:
                 log.info('flights: %s', e); busy = False

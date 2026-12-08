@@ -24,7 +24,7 @@ It is deliberately simple: useful as it comes, few settings, and very light on t
 | **Shortcuts** | Browser, file explorer, screenshot, lock the PC, fans to 100 %. |
 | **Alerts** | Windows notifications (and Claude's "finished / needs you") show on the tablet and make it vibrate. Choose which apps in Settings. |
 | **Screen** | The tablet screen turns off when the PC locks or shuts down, and back on when you come back. |
-| **Flights** | Flights in your calendar, and anybody else's flight you follow: take-off, where it is, landing time, when to leave for the airport (the tablet vibrates 15 min before) and when to leave to pick somebody up. The tab shows up when there is a flight in the next 2 weeks. |
+| **Flights** | Flights in your calendar, and anybody else's flight you follow: take-off, where it is, landing time, when to leave for the airport (the tablet vibrates 15 min before) and when to leave to pick somebody up. It can be turned off in Settings. |
 | **Charge limit** *(root)* | Stops charging at 80 % and resumes at 70 %, so a tablet that is always plugged in keeps its battery. |
 
 Works **without root**. Root only adds the charge limit and a more reliable way to turn the screen off.
@@ -98,7 +98,7 @@ Press and hold the clock on the panel to open the tablet's **Settings**.
 - **Calendar**: run `pc\sidedesk\calendar_setup.pyw` and sign in with an Apple [app‑specific password](https://support.apple.com/102654). Sidedesk only reads the calendar, and the password stays in the Windows Credential Manager.
 - **Weather**: set your town in `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). A picker in Settings is coming.
 - **CPU temperature on some motherboards** that Windows does not report: `pc\sensor\SensorCPU.cs` is a small helper based on [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) that needs administrator rights.
-- **Flights**: they come from the calendar by themselves (events such as *Flight TK1860* or *TK1860 Madrid → Istanbul*). To follow somebody else's flight: tablet Settings → *Flights*. The *when to leave* reminder uses the weather town as your home.
+- **Flights**: they come from the calendar by themselves (events such as *Flight TK1860* or *TK1860 Madrid → Istanbul*). To follow somebody else's flight, type its number in *Follow a flight* on the Flights tab. In the tablet's Settings you can turn the tab off (it is an extra, nothing to do with the PC) or show it only when a flight is close. The *when to leave* reminder uses the weather town as your home.
 - **FPS** uses PresentMon. AMD's driver already includes it; otherwise put `PresentMon.exe` in a `tools` folder next to `pc`.
 
 ### Privacy and security
@@ -148,7 +148,7 @@ Es sencillo a propósito: útil tal como viene, pocos ajustes y muy ligero para 
 | **Atajos** | Navegador, explorador de archivos, recorte de pantalla, bloquear el PC y ventiladores al 100 %. |
 | **Avisos** | Las notificaciones de Windows (y los avisos de Claude de "he terminado / te necesito") salen en la tablet y la hacen vibrar. Eliges qué apps en Ajustes. |
 | **Pantalla** | La pantalla de la tablet se apaga cuando el PC se bloquea o se apaga, y se enciende cuando vuelves. |
-| **Vuelos** | Los vuelos de tu calendario y el vuelo de otra persona que sigas: despegue, por dónde va, hora de llegada, cuándo salir hacia el aeropuerto (la tablet vibra 15 min antes) y cuándo salir a recoger a alguien. La pestaña aparece cuando hay un vuelo en las próximas 2 semanas. |
+| **Vuelos** | Los vuelos de tu calendario y el vuelo de otra persona que sigas: despegue, por dónde va, hora de llegada, cuándo salir hacia el aeropuerto (la tablet vibra 15 min antes) y cuándo salir a recoger a alguien. Se puede apagar en Ajustes. |
 | **Límite de carga** *(root)* | Deja de cargar al 80 % y vuelve a cargar al 70 %, para que una tablet siempre enchufada conserve la batería. |
 
 Funciona **sin root**. El root solo añade el límite de carga y una forma más fiable de apagar la pantalla.
@@ -222,7 +222,7 @@ Mantén pulsado el reloj del panel para abrir los **Ajustes** de la tablet.
 - **Calendario**: ejecuta `pc\sidedesk\calendar_setup.pyw` y entra con una [contraseña específica de app](https://support.apple.com/es-es/102654) de Apple. Sidedesk solo lee el calendario, y la contraseña se guarda en el Administrador de credenciales de Windows.
 - **Tiempo**: pon tu ciudad en `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). Pronto podrás elegirla en Ajustes.
 - **Temperatura de la CPU en placas** que Windows no informa: `pc\sensor\SensorCPU.cs` es un pequeño ayudante basado en [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) que necesita permisos de administrador.
-- **Vuelos**: salen solos del calendario (eventos como *Vuelo TK1860* o *TK1860 Madrid → Estambul*). Para seguir el vuelo de otra persona: Ajustes de la tablet → *Vuelos*. El aviso de *cuándo salir* usa la ciudad del tiempo como tu casa.
+- **Vuelos**: salen solos del calendario (eventos como *Vuelo TK1860* o *TK1860 Madrid → Estambul*). Para seguir el vuelo de otra persona, escribe su número en *Seguir un vuelo*, en la propia pestaña Vuelos. En los Ajustes de la tablet puedes apagar la pestaña (es un añadido, no tiene que ver con el PC) o mostrarla solo cuando hay un vuelo cerca. El aviso de *cuándo salir* usa la ciudad del tiempo como tu casa.
 - **FPS**: usa PresentMon. El driver de AMD ya lo trae; si no, pon `PresentMon.exe` en una carpeta `tools` junto a `pc`.
 
 ### Privacidad y seguridad

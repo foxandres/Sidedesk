@@ -482,7 +482,7 @@ def measure():
                 alertas=[n for n, on in (('cpu', ac.see(ct)), ('gpu', ag.see(gt))) if on], tiempo=E['tiempo'], micro=E.get('micro'),
                 bat=st.get('battery'), via=st.get('via'), wifi=st.get('via') == 'wifi' and not st.get('plugged'), lim=st.get('charge_limit'),
                 agenda=E.get('agenda'), agendaMal=E.get('agenda_mal', False),
-                vol=vol and {'v': vol['v'], 'mudo': vol['mudo']}, musica=media_now(), vuelos=VUELOS.list)
+                vol=vol and {'v': vol['v'], 'mudo': vol['mudo']}, musica=media_now(), vuelos=VUELOS.list if S['flights_on'] else None, vuelosSiempre=S['flights_always'])
 
 
 def mic_watch():
@@ -666,7 +666,7 @@ class Web(http.server.BaseHTTPRequestHandler):
                 out['notify_apps'] = notify.APPS.senders()
             except Exception as e:
                 log.info('notify apps: %s', e); out['notify_apps'] = []
-            out['flights'] = [f['n'] for f in S['followed_flights']]
+            out['flights'] = {'on': S['flights_on'], 'always': S['flights_always']}
             return self.send(200, out)
         if p == '/api/places':
             try:
@@ -741,9 +741,11 @@ class Web(http.server.BaseHTTPRequestHandler):
                     if isinstance(n.get('apps'), dict):
                         cfg['apps'].update({str(a)[:40]: v for a, v in n['apps'].items() if isinstance(v, bool)})
                     S.save()
-                for k in ('follow', 'unfollow'):
-                    if isinstance(b.get(k), str):
-                        VUELOS.follow(b[k][:12], k == 'follow')
+                if isinstance(b.get('flights'), dict):
+                    for k, c in (('on', 'flights_on'), ('always', 'flights_always')):
+                        if isinstance(b['flights'].get(k), bool):
+                            S.set(**{c: b['flights'][k]})
+                    VUELOS.wake()
                 for k in ('language',):
                     if isinstance(b.get(k), str):
                         S.set(**{k: b[k][:5]})
