@@ -3,6 +3,12 @@
 **Turn an old Android tablet into a practical side panel for your Windows PC.**
 **Convierte una tablet Android vieja en un panel lateral práctico para tu PC con Windows.**
 
+[![Latest release](https://img.shields.io/github/v/release/foxandres/Sidedesk?label=release)](https://github.com/foxandres/Sidedesk/releases/latest)
+[![Android app](https://github.com/foxandres/Sidedesk/actions/workflows/android.yml/badge.svg)](https://github.com/foxandres/Sidedesk/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Windows 10/11](https://img.shields.io/badge/PC-Windows%2010%2F11-0078D4)
+![Android 8+](https://img.shields.io/badge/tablet-Android%208%2B-3DDC84)
+
 [English](#english) · [Español](#español)
 
 ---
@@ -238,6 +244,12 @@ Mantén pulsado el reloj del panel para abrir los **Ajustes** de la tablet.
 - Desinstalar: `pc\install.ps1 -Remove` y borra la carpeta. En la tablet, desinstala la app como cualquier otra.
 
 ---
+
+## Help, ideas and contributing / Ayuda, ideas y colaborar
+
+- Something does not work, or an idea: [open an issue](https://github.com/foxandres/Sidedesk/issues/new/choose). / Algo no funciona, o una idea: [abre una incidencia](https://github.com/foxandres/Sidedesk/issues/new/choose).
+- Security problems, privately: [SECURITY.md](SECURITY.md). / Problemas de seguridad, en privado: [SECURITY.md](SECURITY.md).
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Changes: [CHANGELOG.md](CHANGELOG.md)
 
 ## License / Licencia
 

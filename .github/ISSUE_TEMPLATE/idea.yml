@@ -1,0 +1,11 @@
+name: Idea
+description: Something Sidedesk could do / Algo que Sidedesk podría hacer
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / ¿Qué te gustaría?
+      description: What for, and how you would use it. / Para qué, y cómo lo usarías.
+    validations:
+      required: true

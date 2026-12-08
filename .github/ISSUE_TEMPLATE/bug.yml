@@ -1,0 +1,37 @@
+name: Something does not work / Algo no funciona
+description: Tell us what went wrong / Cuéntanos qué ha fallado
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué ha pasado?
+      description: What you did, what you expected and what happened instead. / Qué hiciste, qué esperabas y qué pasó.
+    validations:
+      required: true
+  - type: input
+    id: tablet
+    attributes:
+      label: Tablet and Android version / Tablet y versión de Android
+      placeholder: e.g. Huawei MediaPad, Android 10
+  - type: dropdown
+    id: conn
+    attributes:
+      label: Connection / Conexión
+      options: [Wi-Fi, USB cable / cable USB, Both / Las dos]
+  - type: dropdown
+    id: root
+    attributes:
+      label: Root
+      options: [No, Yes / Sí (Magisk), Yes / Sí (other / otro)]
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versión de Windows
+      placeholder: e.g. Windows 11 23H2
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / Registro
+      description: The end of %LOCALAPPDATA%\Sidedesk\sidedesk.log. Remove anything private first. / El final de %LOCALAPPDATA%\Sidedesk\sidedesk.log. Quita antes lo que sea privado.
+      render: text
