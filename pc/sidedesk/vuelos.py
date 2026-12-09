@@ -97,6 +97,22 @@ def numbers(ev):
     return candidates(text)
 
 
+def fid(f):
+    """A followed flight's id: the number, plus the day if it has one (the same number flies every day)."""
+    return f['n'] + ('@' + f['dia'] if f.get('dia') else '')
+
+
+def window(f):
+    """(from, until) for a followed flight: on its day (until noon the next day, for night flights), or 36 h from when it was added."""
+    if f.get('dia'):
+        try:
+            a = time.mktime(time.strptime(f['dia'], '%Y-%m-%d'))
+            return a, a + 36 * 3600
+        except ValueError:
+            pass
+    return 0, f.get('t', 0) + FOLLOW
+
+
 def callsign(n, r=None):
     """What the plane sends for flight n: from adsbdb if it knows it, otherwise IB3166 → IBE3166."""
     if r and r.get('cs'):
@@ -200,15 +216,20 @@ class Flights:
                 continue
             for n in numbers(e):
                 if n and n not in found and e['fin'] > now - 3600 and e['ini'] < now + AHEAD:
-                    found[n] = {'sal': e['ini'], 'lle': e['fin'] if e['fin'] > e['ini'] else None, 'propio': True,
+                    found[n] = {'n': n, 'sal': e['ini'], 'lle': e['fin'] if e['fin'] > e['ini'] else None, 'propio': True,
                                 'texto': e.get('titulo', '') + ' · ' + e.get('lugar', '')}
-        follow = [f for f in S['followed_flights'] if now - f.get('t', 0) < FOLLOW]
+        follow = [f for f in S['followed_flights'] if now < window(f)[1]]
         if len(follow) != len(S['followed_flights']):
             S.set(followed_flights=follow)
         for f in follow:
-            found.setdefault(f['n'], {'sal': None, 'lle': None, 'propio': False})
+            k = fid(f)
+            if k not in found:
+                found[k] = {'n': f['n'], 'sal': None, 'lle': None, 'propio': False, 'nombre': f.get('nombre') or '',
+                            'fecha': window(f)[0] if f.get('dia') else None, 'ventana': window(f)}
         busy = False
-        for n, f in found.items():
+        done = []
+        for k, f in found.items():
+            n = f['n']
             r = self.route(n)
             aviso = None
             if not r:
@@ -220,12 +241,16 @@ class Flights:
                 r = dict(r, de=None, a=None)
                 aviso = 'La ruta publicada para este número no coincide con tu calendario: se muestran las horas del calendario.'
             f.pop('texto', None)
-            st = self.live.setdefault(n, {})
+            st = self.live.setdefault(k, {})
             if st.get('dudosa'):
                 r = dict(r, de=None, a=None)
                 aviso = 'El avión no va por la ruta publicada para este número: se muestra solo lo que emite el avión.'
-            f.update(n=n, linea=r['linea'], de=r['de'], a=r['a'], aviso=aviso)
-            watch = not f['propio'] or (f['sal'] - 45 * 60 <= now <= (f['lle'] or f['sal'] + 12 * 3600) + 3600)
+            f.update(id=k, linea=r['linea'], de=r['de'], a=r['a'], aviso=aviso)
+            if f['propio']:
+                watch = f['sal'] - 45 * 60 <= now <= (f['lle'] or f['sal'] + 12 * 3600) + 3600
+            else:                # a followed flight with a date is only looked for on that day
+                watch = f.pop('ventana')[0] <= now
+            f.setdefault('nombre', ''); f.setdefault('fecha', None)
             if watch and not st.get('fin'):
                 busy = True
                 p = self.position(callsign(n, r), r)
@@ -245,7 +270,11 @@ class Flights:
             self.remind(f, now)
             if f['estado'] != 'fin':
                 out.append(f)
-        out.sort(key=lambda f: f['sal'] or f.get('eta') or now + AHEAD)
+            elif not f['propio']:
+                done.append(k)   # followed once: it has landed, stop following it
+        if done:
+            S.set(followed_flights=[f for f in S['followed_flights'] if fid(f) not in done])
+        out.sort(key=lambda f: f['sal'] or f.get('eta') or f.get('fecha') or now + AHEAD)
         self.list = out
         return busy
 
@@ -300,33 +329,57 @@ class Flights:
     def remind(self, f, now):
         hm = lambda t: time.strftime('%H:%M', time.localtime(t))
         es = S['language'] != 'en'
+        k, lab = f.get('id', f['n']), (f"{f['nombre']} ({f['n']})" if f.get('nombre') else f['n'])
         s = f.get('salir')
         if s and s - 15 * 60 <= now < s + 15 * 60:
             if now < s:
-                self.tell(f['n'] + 'go15', 'Sal hacia el aeropuerto en 15 min' if es else 'Leave for the airport in 15 min',
+                self.tell(k + 'go15', 'Sal hacia el aeropuerto en 15 min' if es else 'Leave for the airport in 15 min',
                           (f"{f['n']} despega a las {hm(f['sal'])}" if es else f"{f['n']} takes off at {hm(f['sal'])}"))
             else:
-                self.tell(f['n'] + 'go', 'Hora de salir hacia el aeropuerto' if es else 'Time to leave for the airport',
+                self.tell(k + 'go', 'Hora de salir hacia el aeropuerto' if es else 'Time to leave for the airport',
                           (f"{f['n']} despega a las {hm(f['sal'])}" if es else f"{f['n']} takes off at {hm(f['sal'])}"))
         if f['estado'] == 'aire' and f['casa_a'] and f.get('eta') and f['coche']:
             go = f['eta'] - (f['coche'] + 15) * 60
             if go <= now:
                 city = (f['a'] or {}).get('ciudad') or (f['a'] or {}).get('iata') or ''
-                self.tell(f['n'] + 'pick', f"{f['n']} aterriza a las {hm(f['eta'])}" if es else f"{f['n']} lands at {hm(f['eta'])}",
+                self.tell(k + 'pick', f"{lab} aterriza a las {hm(f['eta'])}" if es else f"{lab} lands at {hm(f['eta'])}",
                           (f'Si vas a recoger a alguien, es hora de salir hacia {city}.' if es else f'If you are picking someone up, time to leave for {city}.'))
         if f['estado'] == 'aterrizado':
-            self.tell(f['n'] + 'land', f"{f['n']} ha aterrizado" if es else f"{f['n']} has landed", '')
+            self.tell(k + 'land', f"{lab} ha aterrizado" if es else f"{lab} has landed", '')
 
     # ------------------------------------------------------------ followed by hand
-    def follow(self, n, on=True):
-        n = clean(n)
+    def follow(self, x, on=True):
+        """Follow: x is the number, or JSON {'n': number, 'dia': 'YYYY-MM-DD' (optional), 'nombre': who (optional)}.
+        Stop following: x is the flight's id (as in the list) or its number."""
+        if not on:
+            lst = [f for f in S['followed_flights'] if x not in (fid(f), f['n'])]
+            S.set(followed_flights=lst); self.wake()
+            return True
+        d = {'n': x}
+        if x.lstrip().startswith('{'):
+            try:
+                d = json.loads(x)
+            except ValueError:
+                return False
+        n = clean(str(d.get('n') or ''))
         if not n:
             return False
-        lst = [f for f in S['followed_flights'] if f['n'] != n]
-        if on:
-            lst = (lst + [{'n': n, 't': int(time.time())}])[-6:]
-            self.live.pop(n, None)
-        S.set(followed_flights=lst)
+        f = {'n': n, 't': int(time.time())}
+        dia = str(d.get('dia') or '').strip()
+        if dia:
+            try:
+                day = time.mktime(time.strptime(dia, '%Y-%m-%d'))
+            except ValueError:
+                return False
+            if not (time.time() - 86400 * 1.5 < day < time.time() + 330 * 86400):
+                return False
+            f['dia'] = dia
+        nombre = re.sub(r'\s+', ' ', str(d.get('nombre') or '')).strip()[:30]
+        if nombre:
+            f['nombre'] = nombre
+        lst = [g for g in S['followed_flights'] if fid(g) != fid(f)]
+        S.set(followed_flights=(lst + [f])[-8:])
+        self.live.pop(fid(f), None)
         self.wake()
         return True
 

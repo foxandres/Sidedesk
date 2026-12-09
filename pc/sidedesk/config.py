@@ -26,7 +26,7 @@ DEFAULTS = {
     'notifications': {'enabled': True, 'vibrate': True, 'claude': True, 'apps': {}},   # apps: {'Discord': True, ...}
     'flights_on': True,          # Flights tab (an extra: it has nothing to do with the PC, so it can be turned off)
     'flights_always': True,      # show the tab even with no flight close
-    'followed_flights': [],      # flights of other people the user follows: [{'n': 'TK1860', 't': added (epoch)}]
+    'followed_flights': [],      # flights of other people the user follows: [{'n': 'TK1860', 't': added (epoch), 'dia': 'YYYY-MM-DD'?, 'nombre': '...'?}]
 }
 
 log = logging.getLogger('sidedesk')
