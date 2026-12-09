@@ -14,7 +14,7 @@ from config import DATA, DISCOVERY_PORT, PORT, log
 
 HIDDEN = 0x08000000
 DEVICES_FILE = os.path.join(DATA, 'devices.json')
-VERSION = '0.2.1'
+VERSION = '0.2.2'
 
 
 def _h(token):
@@ -27,6 +27,7 @@ class Devices:
     def __init__(self):
         self.lock = threading.Lock()
         self.d, self.mtime = {}, None
+        self.told = set()          # unknown tokens already reported in the log
         self._load()
         self.pending = {}          # pairing id -> {'code', 'name', 'until', 'tries', 'window'}
 
@@ -38,8 +39,10 @@ class Devices:
                 with open(DEVICES_FILE, encoding='utf-8') as f:
                     self.d = json.load(f)
                 self.mtime = m
-        except (OSError, ValueError):
+        except FileNotFoundError:
             pass
+        except (OSError, ValueError) as e:
+            log.info('paired tablets: cannot read %s: %s', DEVICES_FILE, e)
 
     def _save(self):
         tmp = DEVICES_FILE + '.tmp'
@@ -89,6 +92,14 @@ class Devices:
             self._close(pid)
         log.info('tablet paired: %s', p['name'])
         return token
+
+    def unknown(self, token):
+        """A tablet came with a token this PC does not know: say so in the log once (it will be asked for the code)."""
+        h = _h(token)
+        if h not in self.told:
+            self.told.add(h)
+            log.info('a tablet came with a pairing this PC does not know (paired tablets here: %d, in %s): it must pair again',
+                     len(self.d), DEVICES_FILE)
 
     def forget(self, token):
         with self.lock:
@@ -234,6 +245,11 @@ class Cable:
             except Exception as e:
                 log.info('cable: %s', e)
             time.sleep(5)
+
+    def wake(self):
+        """Turns the tablet screen on and opens Sidedesk, through the cable (the app then looks for the PC again)."""
+        self.shell('input keyevent 224')
+        self.shell('am start -n app.sidedesk/.MainActivity')
 
     def shell(self, cmd):
         """Last-resort order through the cable (used at shutdown if the tablet is not listening)."""

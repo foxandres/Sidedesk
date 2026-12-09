@@ -1,5 +1,10 @@
 package app.sidedesk;
 
+import android.app.AlertDialog;
+import android.provider.Settings;
+import android.os.PowerManager;
+import android.net.Uri;
+import android.content.Intent;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
@@ -14,6 +19,8 @@ import android.webkit.CookieManager;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -62,6 +69,29 @@ public class MainActivity extends Activity implements LinkService.Listener {
                 if (r.isForMainFrame() && shown != null) { shown = null; showSetup(); }
             }
         });
+        // without this, confirm() in the pages answers "no" at once and shows nothing (Forget, Disconnect...)
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsConfirm(WebView v, String url, String message, JsResult r) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton(android.R.string.ok, (d, i) -> r.confirm())
+                        .setNegativeButton(android.R.string.cancel, (d, i) -> r.cancel())
+                        .setOnCancelListener(d -> r.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsAlert(WebView v, String url, String message, JsResult r) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton(android.R.string.ok, (d, i) -> r.confirm())
+                        .setOnCancelListener(d -> r.confirm())
+                        .show();
+                return true;
+            }
+        });
         setContentView(web);
         immersive();
         LinkService.start(this);
@@ -74,6 +104,25 @@ public class MainActivity extends Activity implements LinkService.Listener {
         immersive();
         web.postDelayed(this::immersive, 400);     // Android 8 sometimes brings the bars back right after resuming
         LinkService.setListener(this);
+        LinkService.ensure(this);
+        askBattery();
+    }
+
+    /**
+     * Once: ask Android to leave Sidedesk out of battery saving. Without it, after hours with the screen off
+     * the tablet stops looking for the PC, and does not come back on when the PC starts.
+     */
+    private void askBattery() {
+        if (Prefs.token(this) == null || Prefs.get(this).getBoolean("asked_battery", false)) return;
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm == null || pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+        Prefs.get(this).edit().putBoolean("asked_battery", true).apply();
+        try {
+            @SuppressLint("BatteryLife")
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -122,6 +171,14 @@ public class MainActivity extends Activity implements LinkService.Listener {
 
     void openSetup() { wantSetup = true; showSetup(); }
 
+    /** Not paired any more: start the setup page again, on the list of PCs. */
+    void restartSetup() {
+        wantSetup = false;
+        shown = null;
+        keepOn(false);
+        web.loadUrl(SETUP);
+    }
+
     private void keepOn(boolean on) {
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -161,7 +218,6 @@ public class MainActivity extends Activity implements LinkService.Listener {
 
     @Override
     public void onUnpaired() {
-        wantSetup = false;
-        showSetup();
+        restartSetup();
     }
 }

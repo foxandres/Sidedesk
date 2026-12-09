@@ -361,6 +361,7 @@ def locked():
 def screen():
     """Turns the tablet screen off when the PC locks and on when it unlocks (and when Sidedesk starts)."""
     was, times, conn = None, 0, False
+    wake_until = 0.0                       # after an "on": if the tablet does not answer, wake it through the cable
     while True:
         try:
             now_conn = CH.connected()
@@ -371,6 +372,18 @@ def screen():
             if times >= (3 if b else 1):
                 CH.send(screen='off' if b else 'on'); was, times = b, 0; E['dormida'] = b
                 log.info('tablet screen %s', 'off: PC locked' if b else 'on')
+                wake_until = 0.0 if b else time.monotonic() + 120
+            if wake_until and conn:
+                wake_until = 0.0
+            elif wake_until and time.monotonic() > wake_until - 105 and CABLE.usb:
+                # 15 s and still no tablet: Android may have put the app to sleep (battery saving).
+                # Through the cable, turn its screen on and open the app, which looks for the PC again.
+                wake_until = 0.0
+                CABLE.wake()
+                log.info('tablet not answering: woken through the cable')
+            elif wake_until and time.monotonic() > wake_until:
+                wake_until = 0.0
+                log.info('tablet not answering (no cable to wake it)')
         except Exception as e:
             log.info('screen: %s', e)
         time.sleep(3)
@@ -706,7 +719,10 @@ class Web(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         p, _, q = self.path.partition('?')
         if p == '/api/hello':              # open: lets the app check it found a Sidedesk PC
-            return self.send(200, {'app': 'sidedesk', 'name': socket.gethostname(), 'version': link.VERSION, 'paired': self.ok()})
+            ok = self.ok()
+            if not ok and self.token():
+                DEVICES.unknown(self.token())
+            return self.send(200, {'app': 'sidedesk', 'name': socket.gethostname(), 'version': link.VERSION, 'paired': ok})
         if not self.ok():
             return self.send(401, {'error': 'not paired'})
         if p == '/datos':
