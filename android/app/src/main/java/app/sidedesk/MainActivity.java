@@ -218,6 +218,9 @@ public class MainActivity extends Activity implements LinkService.Listener {
 
     @Override
     public void onUnpaired() {
-        restartSetup();
+        // the setup page explains it and offers to pair again; if it is already open, only refresh it
+        // (reloading would throw the user out of the code screen while pairing)
+        wantSetup = false;
+        showSetup();
     }
 }

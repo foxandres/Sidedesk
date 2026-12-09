@@ -7,6 +7,9 @@ import base64, collections, csv, hashlib, http.server, json, os, re, socket, str
 import ctypes as C, ctypes.wintypes as W
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import outside
+outside.ensure()                           # started from inside another app's container (e.g. Claude's terminal)? run outside it
+
 import config
 from config import APP, LOGS, PORT, S, log
 import link, system, winaudio
