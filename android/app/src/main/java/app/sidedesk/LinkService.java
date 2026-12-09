@@ -69,6 +69,13 @@ public class LinkService extends Service {
 
     static LinkService get() { return self; }
 
+    /** Starts the link again if it is not running: some tablets (Huawei, Xiaomi...) kill it while the screen is off. */
+    static void ensure(Context c) {
+        if (self == null && Prefs.token(c) != null) {
+            try { start(c); } catch (Exception ignored) { }   // not allowed from the background on some versions
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();

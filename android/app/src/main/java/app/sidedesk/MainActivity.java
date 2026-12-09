@@ -1,6 +1,10 @@
 package app.sidedesk;
 
 import android.app.AlertDialog;
+import android.provider.Settings;
+import android.os.PowerManager;
+import android.net.Uri;
+import android.content.Intent;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
@@ -100,6 +104,25 @@ public class MainActivity extends Activity implements LinkService.Listener {
         immersive();
         web.postDelayed(this::immersive, 400);     // Android 8 sometimes brings the bars back right after resuming
         LinkService.setListener(this);
+        LinkService.ensure(this);
+        askBattery();
+    }
+
+    /**
+     * Once: ask Android to leave Sidedesk out of battery saving. Without it, after hours with the screen off
+     * the tablet stops looking for the PC, and does not come back on when the PC starts.
+     */
+    private void askBattery() {
+        if (Prefs.token(this) == null || Prefs.get(this).getBoolean("asked_battery", false)) return;
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm == null || pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+        Prefs.get(this).edit().putBoolean("asked_battery", true).apply();
+        try {
+            @SuppressLint("BatteryLife")
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Exception ignored) {
+        }
     }
 
     @Override

@@ -36,12 +36,15 @@ final class Bridge {
     public String info() {
         try {
             JSONObject j = new JSONObject();
+            LinkService.ensure(a);           // the setup page asks every few seconds while it waits for the PC
             j.put("paired", Prefs.token(a) != null);
             j.put("pc", Prefs.pcName(a));
             j.put("connected", LinkService.base != null && LinkService.present);
             j.put("via", LinkService.base == null ? "" : LinkService.base.contains(Net.LOOPBACK) ? "usb" : "wifi");
             j.put("admin", admin());
             j.put("home", isHome());
+            android.os.PowerManager pm = (android.os.PowerManager) a.getSystemService(Context.POWER_SERVICE);
+            j.put("battery_ok", pm == null || pm.isIgnoringBatteryOptimizations(a.getPackageName()));
             j.put("usbDebug", Settings.Global.getInt(a.getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1);
             j.put("android", Build.VERSION.RELEASE);
             j.put("sdk", Build.VERSION.SDK_INT);
