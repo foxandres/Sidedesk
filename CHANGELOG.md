@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased / sin publicar
+
+- Choose the weather city in the tablet's Settings (search by name). The Flights tab uses the same city as home. / Elegir la ciudad del tiempo en los Ajustes de la tablet (buscando por nombre). La pestaña Vuelos usa esa misma ciudad como casa.
+
 ## 0.2.0 — calendar for everybody / calendario para todos
 
 - Google Calendar, besides Apple iCloud (or both at once), through the calendar's secret iCal address. Repeating events, exceptions and moved events are worked out on the PC.
