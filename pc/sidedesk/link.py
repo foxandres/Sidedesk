@@ -14,7 +14,7 @@ from config import DATA, DISCOVERY_PORT, PORT, log
 
 HIDDEN = 0x08000000
 DEVICES_FILE = os.path.join(DATA, 'devices.json')
-VERSION = '0.2.2'
+VERSION = '0.2.3'
 
 
 def _h(token):

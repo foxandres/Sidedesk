@@ -44,6 +44,7 @@ public class LinkService extends Service {
     static volatile String base;           // "http://ip:port" of the PC, or null
     static volatile boolean present;       // the PC answered in the last ~45 s
     static volatile boolean screenWanted = true;
+    static volatile boolean rejected;      // our PC answers but says it does not know this tablet (the pairing is kept)
     private static Listener listener;
     private static LinkService self;
 
@@ -126,10 +127,12 @@ public class LinkService extends Service {
             if (base == null) {
                 String b = find(token);
                 if (b == null && refused >= 3) {
-                    // our PC is there but forgot this tablet (its list of tablets was lost or reset):
-                    // ask for the code again instead of searching for ever
+                    // our PC answers but does not know this tablet. It may be a different copy of Sidedesk for a while
+                    // (started from somewhere with other settings), so keep the pairing and keep trying; the setup
+                    // page offers to pair again in case the PC really lost its list of tablets.
                     refused = 0;
                     unpaired();
+                    sleep(5000);
                     continue;
                 }
                 if (b == null) {
@@ -160,8 +163,9 @@ public class LinkService extends Service {
                 }
                 seq = s;
             } catch (Net.HttpError e) {
-                if (e.code == 401) {       // this PC forgot the tablet
+                if (e.code == 401) {       // this PC does not know the tablet (now): look for ours again
                     unpaired();
+                    sleep(5000);
                 } else {
                     sleep(2000);
                 }
@@ -200,6 +204,7 @@ public class LinkService extends Service {
 
     private String found(String b) {
         refused = 0;
+        rejected = false;
         return b;
     }
 
@@ -210,9 +215,13 @@ public class LinkService extends Service {
         return !name.isEmpty() && name.equals(h.optString("name"));
     }
 
-    /** The PC no longer knows this tablet: forget it here too and show the pairing screen. */
+    /**
+     * The PC says it does not know this tablet. The pairing is NOT erased (only "Forget" does that): the answer may come
+     * from a copy of Sidedesk that is not the usual one, and ours may be back in a moment. The setup page shows why
+     * and offers to pair again.
+     */
     private void unpaired() {
-        Prefs.forget(this);
+        rejected = true;
         setBase(null);
         present = false;
         updateNote(getString(R.string.notif_searching));

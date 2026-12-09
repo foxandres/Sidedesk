@@ -9,7 +9,7 @@ Only the flight number is ever sent; never the calendar event itself.
 Nothing is made up: a route that does not match the calendar or the plane's position is not shown, and a plane is
 only "landed" once it has been seen flying (or is at its destination after its departure time).
 """
-import json, math, re, threading, time, urllib.parse, urllib.request
+import json, math, re, threading, time, urllib.error, urllib.parse, urllib.request
 from config import S, log
 
 UA = {'User-Agent': 'Sidedesk (https://github.com/foxandres/Sidedesk)'}
@@ -183,10 +183,19 @@ class Flights:
                 r = {'cs': f.get('callsign_icao') or n, 'linea': (f.get('airline') or {}).get('name') or '', 'de': ap(f['origin']), 'a': ap(f['destination'])}
             else:
                 r = None
+        except urllib.error.HTTPError as e:
+            if e.code != 404:              # 404: adsbdb does not know that flight number, an answer like any other
+                return self._failed(n, r, e)
+            r = None
         except Exception as e:
-            log.info('flight route %s: %s', n, type(e).__name__)
-            return r
+            return self._failed(n, r, e)
         self.routes[n] = (time.time(), r)
+        return r
+
+    def _failed(self, n, r, e):
+        """adsbdb did not answer: keep what we had and ask again in 10 minutes, not on every look."""
+        log.info('flight route %s: %s', n, type(e).__name__)
+        self.routes[n] = (time.time() - (86400 if r else 3 * 3600) + 600, r)
         return r
 
     def position(self, cs, r=None):

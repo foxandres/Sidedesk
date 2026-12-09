@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 — never tied to another app / nunca atado a otra app
+
+- Sidedesk on the PC no longer closes by itself, and the tablet no longer unpairs, when Sidedesk was started from a terminal of a "packaged" Windows app (the Claude desktop app, for one). Such a Sidedesk lived inside that app: with its own private copy of the settings and paired tablets, and closed whenever that app updated. Now Sidedesk notices and starts again as a normal Windows program; the installer starts it that way too. / Sidedesk en el PC ya no se cierra solo, ni la tablet se desvincula, cuando se arrancó desde la terminal de una app "empaquetada" de Windows (por ejemplo la app de escritorio de Claude). Ese Sidedesk vivía dentro de esa app: con su propia copia de los ajustes y de las tablets emparejadas, y se cerraba cada vez que la app se actualizaba. Ahora Sidedesk se da cuenta y se vuelve a arrancar como un programa normal de Windows; el instalador también lo arranca así.
+- The tablet no longer erases its pairing when the PC answers that it does not know it. It keeps looking for its PC, explains what is happening and offers *Pair again*; only *Forget* erases the pairing. / La tablet ya no borra su emparejamiento cuando el PC responde que no la conoce. Sigue buscando su PC, explica lo que pasa y ofrece *Emparejar otra vez*; solo *Olvidar* borra el emparejamiento.
+- Flights: a flight number the route database does not know is no longer asked about (and logged) every minute. / Vuelos: un número de vuelo que la base de rutas no conoce ya no se pregunta (ni se apunta en el registro) cada minuto.
+
 ## 0.2.2 — fixes / arreglos
 
 - If the PC no longer knows the tablet (its list of paired tablets was lost), the app now asks for the code again instead of showing "Looking for your PC…" for ever. / Si el PC ya no conoce la tablet (se perdió su lista de tablets emparejadas), la app vuelve a pedir el código en vez de quedarse en "Buscando tu PC…" para siempre.

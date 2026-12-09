@@ -44,7 +44,9 @@ $l.Description = 'Sidedesk'
 $l.Save()
 
 Stop-Sidedesk
-Start-Process $pyw -ArgumentList '-m', 'sidedesk' -WorkingDirectory $here
+# Started through WMI, as a fresh process: if this window belongs to a packaged app (some terminals, the Claude app...),
+# a Sidedesk started from it would live in that app's private copy of AppData and close when the app updates.
+Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine = "`"$pyw`" -m sidedesk"; CurrentDirectory = $here} | Out-Null
 Write-Host ''
 Write-Host 'Sidedesk is running and will start with Windows.'
 Write-Host 'Its icon is next to the Windows clock (it may be hidden under the ^ arrow). Right-click it for the menu.'

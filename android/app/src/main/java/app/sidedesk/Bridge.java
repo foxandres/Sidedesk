@@ -38,6 +38,7 @@ final class Bridge {
             JSONObject j = new JSONObject();
             LinkService.ensure(a);           // the setup page asks every few seconds while it waits for the PC
             j.put("paired", Prefs.token(a) != null);
+            j.put("rejected", LinkService.rejected);
             j.put("pc", Prefs.pcName(a));
             j.put("connected", LinkService.base != null && LinkService.present);
             j.put("via", LinkService.base == null ? "" : LinkService.base.contains(Net.LOOPBACK) ? "usb" : "wifi");
@@ -122,6 +123,7 @@ final class Bridge {
                         if (pairName.equals(e.getValue().optString("name"))) ip = e.getKey();
                 }
                 Prefs.paired(a, token, ip, pairPort, pairName);
+                LinkService.rejected = false;
                 LinkService.base = null;
                 LinkService.start(a);
                 answer(cb, "{\"ok\":true}");
@@ -136,6 +138,7 @@ final class Bridge {
         final String b = LinkService.base, t = Prefs.token(a);
         new Thread(() -> { try { if (b != null) Net.http("POST", b + "/api/forget", t, "{}", 3000); } catch (Exception ignored) { } }).start();
         Prefs.forget(a);
+        LinkService.rejected = false;
         LinkService.base = null;
         LinkService.present = false;
         a.runOnUiThread(a::restartSetup);
