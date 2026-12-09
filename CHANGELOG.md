@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased / sin publicar
+## 0.2.1 — weather city / ciudad del tiempo
 
 - Choose the weather city in the tablet's Settings (search by name). The Flights tab uses the same city as home. / Elegir la ciudad del tiempo en los Ajustes de la tablet (buscando por nombre). La pestaña Vuelos usa esa misma ciudad como casa.
 
