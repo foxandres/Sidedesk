@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — calendar for everybody / calendario para todos
+
+- Google Calendar, besides Apple iCloud (or both at once), through the calendar's secret iCal address. Repeating events, exceptions and moved events are worked out on the PC.
+- Google Calendar, además de Apple iCloud (o los dos a la vez), con la dirección secreta iCal del calendario.
+- Connect or disconnect the calendar from the tablet's Settings, from the icon next to the Windows clock, or by tapping *Connect on the PC* on the panel. The password is still typed only on the PC.
+- Conectar o desconectar el calendario desde los Ajustes de la tablet, desde el icono junto al reloj o tocando *Conectar en el PC* en el panel.
+- The app is kept built in the repository: `apk/sidedesk.apk`. / La app compilada está en el repositorio: `apk/sidedesk.apk`.
+
 ## 0.1.0 — first public version / primera versión pública
 
 - Panel: clock, weather, today's calendar (Apple iCloud), music, volume, microphone, shortcuts.

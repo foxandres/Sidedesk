@@ -342,7 +342,7 @@ function tiempo(){const T=D.tiempo,ah=Date.now()/1e3;
 
 // ---------- agenda
 function agenda(){const A=D.agenda,ah=Date.now()/1e3,n=new Date(),hoy=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
-  if(!A||A.dia!=hoy){html('#cal',`<div class="ttl">Hoy</div><div class="md muted">${D.agendaMal?'No se puede leer el calendario':A?'Cargando…':'Calendario sin conectar'}</div>`);return}
+  if(!A||A.dia!=hoy){html('#cal',`<div class="ttl">Hoy</div><div class="md muted">${D.agendaMal?'No se puede leer el calendario':A?'Cargando…':'Calendario sin conectar'}</div>${A&&!D.agendaMal?'':`<div class="md muted" style="margin-top:6px;text-decoration:underline;cursor:pointer" onclick="const e=this;haz('calendario/conectar').then(o=>{if(o)e.textContent='Mira la pantalla del PC'})">Conectar en el PC</div>`}`);return}
   const ev=A.ev.filter(e=>e.todo||Math.max(e.fin,e.ini+300)>ah),sg=ev.find(e=>!e.todo&&e.ini>ah),px=A.prox||[];
   let o=`<div class="ttl">Hoy ${ev.length?`<span class="end mono sm">${ev.length==1?'1 evento':ev.length+' eventos'}</span>`:''}</div>`;
   const ahora=ev.filter(e=>!e.todo&&e.ini<=ah),resto=ev.filter(e=>!ahora.includes(e));
