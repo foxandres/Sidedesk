@@ -135,7 +135,7 @@ final class Bridge {
         Prefs.forget(a);
         LinkService.base = null;
         LinkService.present = false;
-        a.runOnUiThread(a::showSetup);
+        a.runOnUiThread(a::restartSetup);
     }
 
     /** Back to the panel from the setup page. */

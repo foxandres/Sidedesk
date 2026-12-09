@@ -1,5 +1,6 @@
 package app.sidedesk;
 
+import android.app.AlertDialog;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
@@ -14,6 +15,8 @@ import android.webkit.CookieManager;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -60,6 +63,29 @@ public class MainActivity extends Activity implements LinkService.Listener {
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame() && shown != null) { shown = null; showSetup(); }
+            }
+        });
+        // without this, confirm() in the pages answers "no" at once and shows nothing (Forget, Disconnect...)
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsConfirm(WebView v, String url, String message, JsResult r) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton(android.R.string.ok, (d, i) -> r.confirm())
+                        .setNegativeButton(android.R.string.cancel, (d, i) -> r.cancel())
+                        .setOnCancelListener(d -> r.cancel())
+                        .show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsAlert(WebView v, String url, String message, JsResult r) {
+                new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message)
+                        .setPositiveButton(android.R.string.ok, (d, i) -> r.confirm())
+                        .setOnCancelListener(d -> r.confirm())
+                        .show();
+                return true;
             }
         });
         setContentView(web);
@@ -122,6 +148,14 @@ public class MainActivity extends Activity implements LinkService.Listener {
 
     void openSetup() { wantSetup = true; showSetup(); }
 
+    /** Not paired any more: start the setup page again, on the list of PCs. */
+    void restartSetup() {
+        wantSetup = false;
+        shown = null;
+        keepOn(false);
+        web.loadUrl(SETUP);
+    }
+
     private void keepOn(boolean on) {
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -161,7 +195,6 @@ public class MainActivity extends Activity implements LinkService.Listener {
 
     @Override
     public void onUnpaired() {
-        wantSetup = false;
-        showSetup();
+        restartSetup();
     }
 }

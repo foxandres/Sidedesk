@@ -50,6 +50,7 @@ public class LinkService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile boolean running;
     private long lastContact, seq;
+    private int refused;                   // searches in a row where our PC answered but no longer knows this tablet
     private ChargeLimit limit;
     private WifiManager.WifiLock wifiLock;
     private BroadcastReceiver power;
@@ -117,6 +118,13 @@ public class LinkService extends Service {
             if (token == null) { sleep(2000); continue; }
             if (base == null) {
                 String b = find(token);
+                if (b == null && refused >= 3) {
+                    // our PC is there but forgot this tablet (its list of tablets was lost or reset):
+                    // ask for the code again instead of searching for ever
+                    refused = 0;
+                    unpaired();
+                    continue;
+                }
                 if (b == null) {
                     lost();
                     sleep(wait);
@@ -146,9 +154,7 @@ public class LinkService extends Service {
                 seq = s;
             } catch (Net.HttpError e) {
                 if (e.code == 401) {       // this PC forgot the tablet
-                    Prefs.forget(this);
-                    setBase(null);
-                    main.post(() -> { if (listener != null) listener.onUnpaired(); });
+                    unpaired();
                 } else {
                     sleep(2000);
                 }
@@ -162,22 +168,49 @@ public class LinkService extends Service {
     /** Where the PC is now: USB cable first, then the last address, then a search on the network. */
     private String find(String token) {
         int port = Prefs.pcPort(this);
+        boolean ours = false;              // our PC answered, but said it does not know this tablet
         JSONObject h = Net.hello(Net.LOOPBACK, port, token, 1500);
-        if (h != null && h.optBoolean("paired")) return Net.base(Net.LOOPBACK, port);
+        if (h != null && h.optBoolean("paired")) return found(Net.base(Net.LOOPBACK, port));
+        ours |= forgotUs(h);
         String ip = Prefs.pcIp(this);
         if (ip != null) {
             h = Net.hello(ip, port, token, 2500);
-            if (h != null && h.optBoolean("paired")) return Net.base(ip, port);
+            if (h != null && h.optBoolean("paired")) return found(Net.base(ip, port));
+            ours |= forgotUs(h);
         }
         for (Map.Entry<String, JSONObject> e : Net.discover(1500).entrySet()) {
             int p = e.getValue().optInt("port", port);
             h = Net.hello(e.getKey(), p, token, 2500);
             if (h != null && h.optBoolean("paired")) {
                 Prefs.pcMoved(this, e.getKey());   // the router gave the PC a new address
-                return Net.base(e.getKey(), p);
+                return found(Net.base(e.getKey(), p));
             }
+            ours |= forgotUs(h);
         }
+        refused = ours ? refused + 1 : 0;
         return null;
+    }
+
+    private String found(String b) {
+        refused = 0;
+        return b;
+    }
+
+    /** True if this answer comes from the PC we paired with (same name) and it no longer knows our token. */
+    private boolean forgotUs(JSONObject h) {
+        if (h == null || h.optBoolean("paired")) return false;
+        String name = Prefs.pcName(this);
+        return !name.isEmpty() && name.equals(h.optString("name"));
+    }
+
+    /** The PC no longer knows this tablet: forget it here too and show the pairing screen. */
+    private void unpaired() {
+        Prefs.forget(this);
+        setBase(null);
+        present = false;
+        updateNote(getString(R.string.notif_searching));
+        tell();
+        main.post(() -> { if (listener != null) listener.onUnpaired(); });
     }
 
     private void setBase(String b) {

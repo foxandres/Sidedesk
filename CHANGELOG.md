@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — fixes / arreglos
+
+- If the PC no longer knows the tablet (its list of paired tablets was lost), the app now asks for the code again instead of showing "Looking for your PC…" for ever. / Si el PC ya no conoce la tablet (se perdió su lista de tablets emparejadas), la app vuelve a pedir el código en vez de quedarse en "Buscando tu PC…" para siempre.
+- *Forget* (paired PC) and *Disconnect* (calendar) in the tablet's Settings did nothing: the confirmation was never shown. / *Olvidar* (PC emparejado) y *Desconectar* (calendario) en los Ajustes de la tablet no hacían nada: no salía la confirmación.
+
 ## 0.2.1 — weather city / ciudad del tiempo
 
 - Choose the weather city in the tablet's Settings (search by name). The Flights tab uses the same city as home. / Elegir la ciudad del tiempo en los Ajustes de la tablet (buscando por nombre). La pestaña Vuelos usa esa misma ciudad como casa.
