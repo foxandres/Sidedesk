@@ -23,6 +23,7 @@ Usa las plantillas (**Issues → New issue**). Para un fallo, ayuda mucho el reg
 
 - **PC**: Python 3.10+, no required packages (`pip install -r pc/requirements.txt` only for the music controls). Run it with `cd pc` and `python -m sidedesk`.
 - **Android**: `python android/build_apk.py --sdk <Android SDK>` (JDK 11+), no Gradle. Install with `adb install -r android/build/sidedesk.apk`.
+- `apk/sidedesk.apk` is made by GitHub Actions on `main`, signed with the project key: do not commit it by hand. / `apk/sidedesk.apk` lo genera GitHub Actions en `main` con la clave del proyecto: no lo subas a mano.
 - The panel is plain HTML in `pc/sidedesk/web/panel.html`; the tablet app's own screens are in `android/app/src/main/assets/setup.html`.
 - El panel es HTML normal en `pc/sidedesk/web/panel.html`; las pantallas propias de la app están en `android/app/src/main/assets/setup.html`.
 

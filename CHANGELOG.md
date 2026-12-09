@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — calendar for everybody / calendario para todos
+
+- Google Calendar, besides Apple iCloud (or both at once), through the calendar's secret iCal address. Repeating events, exceptions and moved events are worked out on the PC.
+- Google Calendar, además de Apple iCloud (o los dos a la vez), con la dirección secreta iCal del calendario.
+- Connect or disconnect the calendar from the tablet's Settings, from the icon next to the Windows clock, or by tapping *Connect on the PC* on the panel. The password is still typed only on the PC.
+- Conectar o desconectar el calendario desde los Ajustes de la tablet, desde el icono junto al reloj o tocando *Conectar en el PC* en el panel.
+- Flights: no more made-up flights or routes. Gates, terminals, seats and times are no longer read as flight numbers; a route that does not match the calendar or the plane's position is not shown; a plane waiting to take off is never "landed". Follow a flight with the ticket number (IB3166), the plane's (IBE3166) or pasted text.
+- Vuelos: ya no se inventa vuelos ni rutas. Puertas, terminales, asientos y horas ya no se leen como vuelos; una ruta que no cuadra con el calendario o con la posición del avión no se muestra; un avión esperando para despegar nunca sale como "aterrizado". Se puede seguir un vuelo con el número del billete, el del avión o pegando un texto.
+- Follow a flight with a day and a name: only that day's flight is followed, and it goes away by itself once it lands. / Seguir un vuelo con día y nombre: solo se sigue el de ese día y desaparece solo al aterrizar.
+- The app is kept built in the repository: `apk/sidedesk.apk`. / La app compilada está en el repositorio: `apk/sidedesk.apk`.
+
 ## 0.1.0 — first public version / primera versión pública
 
 - Panel: clock, weather, today's calendar (Apple iCloud), music, volume, microphone, shortcuts.

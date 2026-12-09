@@ -256,28 +256,76 @@ def find_place(q):
             for x in j.get('results') or []]
 
 
-# ---------------------------------------------------------------- calendar (Apple iCloud, read only)
-CAL = threading.Event()                    # the Connect window tells there is a password now
+# ---------------------------------------------------------------- calendar (Apple iCloud and Google Calendar, read only)
+CAL = threading.Event()                    # the Connect window tells something changed
+CAL_WIN = [None]                           # the Connect window, while it is open
+
+
+def calendar_window(provider=''):
+    """Opens the Connect window on the PC's screen (passwords and addresses are typed there, never on the tablet)."""
+    w = CAL_WIN[0]
+    if w and w.poll() is None:
+        if not provider:
+            return True
+        w.kill()                           # opened for the other calendar: open it again on the right one
+    try:
+        CAL_WIN[0] = subprocess.Popen([sys.executable.replace('python.exe', 'pythonw.exe'), os.path.join(APP, 'calendar_setup.pyw'), S['language'][:2],
+                                       provider if provider in ('apple', 'google') else ''], cwd=APP, creationflags=HIDDEN)
+        return True
+    except OSError as e:
+        log.info('calendar window: %s', e); return False
+
+
+def calendar_state():
+    """What the tablet's Settings show. Never the password or the secret addresses."""
+    import calendario
+    try:
+        src = calendario.fuentes()
+    except Exception:
+        src = {}
+    err = E.get('cal_err', {})
+    out = {k: {'connected': k in src, 'error': k in src and err.get(k, False)} for k in ('apple', 'google')}
+    out['apple']['account'] = src['apple'][0] if 'apple' in src else ''
+    out['google']['count'] = len(src['google'][1].split()) if 'google' in src else 0
+    out['window'] = bool(CAL_WIN[0] and CAL_WIN[0].poll() is None)
+    return out
+
+
+def calendar_forget(which):
+    import calendario
+    calendario.borra(which); CAL.set()
 
 
 def agenda():
     import calendario                      # loaded here so it does not slow down the start
-    a = which = None
+    readers = {}                           # 'apple' / 'google' -> (credential, reader)
     while True:
         wait = 600
         try:
-            c = calendario.credencial()
-            if not c:
-                E['agenda'] = None; wait = 3600
+            src = calendario.fuentes()
+            if not src:
+                E['agenda'] = None; E['agenda_mal'] = False; E['cal_err'] = {}; E['eventos'] = []; readers = {}; wait = 3600; VUELOS.wake()
             elif not CH.connected():
                 wait = 30
             else:
-                if c != which:
-                    a, which = calendario.Apple(*c), c
-                today = calendario.date.today(); ev, nxt = a.dias(today)
-                E['agenda'] = {'dia': today.isoformat(), 'ev': ev, 'prox': nxt[:8]}; E['agenda_mal'] = False; E['eventos'] = ev + nxt; VUELOS.wake()
+                today = calendario.date.today(); ev, nxt, err = [], [], {}
+                for k, c in src.items():
+                    try:
+                        if k not in readers or readers[k][0] != c:
+                            readers[k] = (c, calendario.Apple(*c) if k == 'apple' else calendario.Ics(c[1]))
+                        a, b = readers[k][1].dias(today); ev += a; nxt += b
+                    except Exception as e:
+                        log.info('calendar %s: %s %s', k, type(e).__name__, getattr(e, 'code', '')); err[k] = True; readers.pop(k, None)
+                E['cal_err'] = err
+                if len(err) == len(src):
+                    E['agenda_mal'] = True; wait = 300
+                else:
+                    ev, nxt = calendario.ordena(ev), calendario.ordena(nxt)
+                    E['agenda'] = {'dia': today.isoformat(), 'ev': ev, 'prox': nxt[:8]}; E['agenda_mal'] = False; E['eventos'] = ev + nxt; VUELOS.wake()
+                    if err:
+                        wait = 300
         except Exception as e:
-            log.info('calendar: %s %s', type(e).__name__, getattr(e, 'code', '')); E['agenda_mal'] = True; a = which = None; wait = 300
+            log.info('calendar: %s %s', type(e).__name__, getattr(e, 'code', '')); E['agenda_mal'] = True; readers = {}; wait = 300
         # also right after midnight
         CAL.wait(min(wait, 86410 - (time.time() - time.mktime(time.localtime()[:3] + (0,) * 5 + (-1,))))); CAL.clear()
 
@@ -605,6 +653,8 @@ def do(a):
         return winaudio.set_volume(int(a[4:]))
     if a == 'calendario':
         CAL.set(); return True
+    if a == 'calendario/conectar':
+        return calendar_window()
     if a.startswith(('sigue/', 'olvida/')):
         return VUELOS.follow(urllib.parse.unquote(a.split('/', 1)[1]), a[0] == 's')
     return False
@@ -667,6 +717,7 @@ class Web(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 log.info('notify apps: %s', e); out['notify_apps'] = []
             out['flights'] = {'on': S['flights_on'], 'always': S['flights_always']}
+            out['calendar'] = calendar_state()
             return self.send(200, out)
         if p == '/api/places':
             try:
@@ -746,6 +797,12 @@ class Web(http.server.BaseHTTPRequestHandler):
                         if isinstance(b['flights'].get(k), bool):
                             S.set(**{c: b['flights'][k]})
                     VUELOS.wake()
+                if isinstance(b.get('calendar'), str):          # 'connect:apple', 'forget:google'...
+                    do_, _, which = b['calendar'].partition(':')
+                    if do_ == 'connect':
+                        calendar_window(which)
+                    elif do_ == 'forget' and which in ('apple', 'google'):
+                        calendar_forget(which)
                 for k in ('language',):
                     if isinstance(b.get(k), str):
                         S.set(**{k: b[k][:5]})
@@ -785,7 +842,7 @@ def main():
             if es:
                 return 'Tablet conectada por ' + ('cable' if via == 'usb' else 'Wi-Fi')
             return 'Tablet connected by ' + ('cable' if via == 'usb' else 'Wi-Fi')
-        threading.Thread(target=tray.run, args=(status, link.VERSION, config.DATA, os.path.join(LOGS, 'sidedesk.log'), lambda: os._exit(0), es),
+        threading.Thread(target=tray.run, args=(status, link.VERSION, config.DATA, os.path.join(LOGS, 'sidedesk.log'), lambda: os._exit(0), es, calendar_window),
                          daemon=True, name='tray').start()
     except Exception as e:
         log.info('tray: %s', e)

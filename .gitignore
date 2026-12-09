@@ -17,6 +17,7 @@ dist/
 local.properties
 android/**/build/
 *.apk
+!apk/sidedesk.apk
 *.aab
 *.jks
 *.keystore

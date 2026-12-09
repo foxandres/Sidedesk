@@ -14,7 +14,7 @@ NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
 WM_LBUTTONUP, WM_RBUTTONUP = 0x0202, 0x0205
 MF_STRING, MF_GRAYED, MF_SEPARATOR = 0, 1, 0x800
 TPM_RIGHTBUTTON, TPM_RETURNCMD = 2, 0x100
-ID_SETTINGS, ID_LOG, ID_HELP, ID_QUIT = 1, 2, 3, 4
+ID_SETTINGS, ID_LOG, ID_HELP, ID_QUIT, ID_CAL = 1, 2, 3, 4, 5
 
 LRESULT = C.c_ssize_t
 PROC = C.WINFUNCTYPE(LRESULT, W.HWND, W.UINT, W.WPARAM, W.LPARAM)
@@ -41,7 +41,7 @@ class WNDCLASS(C.Structure):
                 ('cur', W.HANDLE), ('bg', W.HBRUSH), ('menu', W.LPCWSTR), ('name', W.LPCWSTR)]
 
 
-def run(status, version, data_dir, log_file, quit, es=True):
+def run(status, version, data_dir, log_file, quit, es=True, calendar=None):
     """status() -> text such as 'Tablet conectada por cable'. Blocks: run it in its own thread."""
     T = (lambda e, n: e if es else n)
     icon = u32.LoadImageW(None, os.path.join(HERE, 'sidedesk.ico'), 1, 0, 0, 0x10 | 0x40)   # from file, default size
@@ -57,6 +57,8 @@ def run(status, version, data_dir, log_file, quit, es=True):
         u32.AppendMenuW(m, MF_STRING | MF_GRAYED, 0, 'Sidedesk ' + version)
         u32.AppendMenuW(m, MF_STRING | MF_GRAYED, 0, status())
         u32.AppendMenuW(m, MF_SEPARATOR, 0, None)
+        if calendar:
+            u32.AppendMenuW(m, MF_STRING, ID_CAL, T('Conectar el calendario…', 'Connect the calendar…'))
         u32.AppendMenuW(m, MF_STRING, ID_SETTINGS, T('Abrir la carpeta de ajustes', 'Open the settings folder'))
         u32.AppendMenuW(m, MF_STRING, ID_LOG, T('Ver el registro', 'Show the log'))
         u32.AppendMenuW(m, MF_STRING, ID_HELP, T('Ayuda (GitHub)', 'Help (GitHub)'))
@@ -65,7 +67,9 @@ def run(status, version, data_dir, log_file, quit, es=True):
         pt = W.POINT(); u32.GetCursorPos(C.byref(pt)); u32.SetForegroundWindow(h)
         cmd = u32.TrackPopupMenu(m, TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.x, pt.y, 0, h, None)
         u32.DestroyMenu(m)
-        if cmd == ID_SETTINGS:
+        if cmd == ID_CAL:
+            calendar()
+        elif cmd == ID_SETTINGS:
             os.startfile(data_dir)
         elif cmd == ID_LOG:
             os.startfile(log_file)

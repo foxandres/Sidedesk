@@ -23,7 +23,7 @@ It is deliberately simple: useful as it comes, few settings, and very light on t
 
 | | |
 |---|---|
-| **Panel** | Clock, weather, today's calendar (Apple iCloud), the song that is playing with play/pause/next, volume, mute and microphone. |
+| **Panel** | Clock, weather, today's calendar (Apple iCloud or Google Calendar), the song that is playing with play/pause/next, volume, mute and microphone. |
 | **Game tab** | CPU and GPU load and temperature, video memory, fans, FPS of the game in front. Opens by itself when a game starts. |
 | **Processes** | What is using the PC, with a button to close or end it. |
 | **Touchpad** | Move the mouse, click, scroll and type from the tablet. |
@@ -58,11 +58,11 @@ On the PC:
 4. Check that Sidedesk is running: its icon should be next to the Windows clock.
 
 On the tablet:
-5. Tell me to download sidedesk.apk from the Releases page on the tablet, install it and open it.
+5. Tell me to download the app on the tablet from https://github.com/foxandres/Sidedesk/raw/main/apk/sidedesk.apk , install it and open it.
    If the tablet is plugged into the PC with USB debugging on and adb is available, you may
    install it with "adb install" instead, after asking me.
 6. Tell me to tap my PC in the list and type the 6-digit code that the PC shows.
-7. Then go through the tablet's Settings with me: turning the screen off with the PC, alerts,
+7. Then go through the tablet's Settings with me: the calendar (Apple or Google), turning the screen off with the PC, alerts,
    and the charge limit if the tablet has root.
 
 Never type passwords for me. If something fails, read %LOCALAPPDATA%\Sidedesk\sidedesk.log
@@ -82,7 +82,7 @@ Sidedesk now runs in the background and starts with Windows. It has no window: i
 
 ### 2. On the tablet
 
-1. Download **sidedesk.apk** from the [Releases](https://github.com/foxandres/Sidedesk/releases) page and open it. Android will ask to allow installing apps from that source: allow it.
+1. On the tablet, download **[sidedesk.apk](https://github.com/foxandres/Sidedesk/raw/main/apk/sidedesk.apk)** (it is also in the `apk` folder of this repository) and open it. Android will ask to allow installing apps from that source: allow it.
 2. Open **Sidedesk**. Your PC appears in the list: tap it.
 3. The PC shows a **6‑digit code**. Type it on the tablet. Done: the panel appears.
 
@@ -101,15 +101,19 @@ Press and hold the clock on the panel to open the tablet's **Settings**.
 
 ### Optional extras on the PC
 
-- **Calendar**: run `pc\sidedesk\calendar_setup.pyw` and sign in with an Apple [app‑specific password](https://support.apple.com/102654). Sidedesk only reads the calendar, and the password stays in the Windows Credential Manager.
+- **Calendar** (Apple iCloud, Google Calendar or both): on the tablet, Settings → *Calendar* → **Connect on the PC**; or right‑click the icon next to the Windows clock → *Connect the calendar*. A window opens on the PC, where you choose which one:
+  - **Apple**: your Apple Account and an [app‑specific password](https://support.apple.com/102654) (never your normal password).
+  - **Google**: in Google Calendar on a computer, *Settings → your calendar → Integrate calendar*, copy the **Secret address in iCal format** and paste it (one per line for several calendars). Any other iCal link (Outlook, Nextcloud…) works too. Google may take a few minutes to show changes in that address.
+
+  Passwords and addresses are typed on the PC, never on the tablet, and stay in the Windows Credential Manager. Sidedesk only reads the calendar. *Disconnect* in the same place forgets them.
 - **Weather**: set your town in `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). A picker in Settings is coming.
 - **CPU temperature on some motherboards** that Windows does not report: `pc\sensor\SensorCPU.cs` is a small helper based on [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) that needs administrator rights.
-- **Flights**: they come from the calendar by themselves (events such as *Flight TK1860* or *TK1860 Madrid → Istanbul*). To follow somebody else's flight, type its number in *Follow a flight* on the Flights tab. In the tablet's Settings you can turn the tab off (it is an extra, nothing to do with the PC) or show it only when a flight is close. The *when to leave* reminder uses the weather town as your home.
+- **Flights**: they come from the calendar by themselves (events such as *Flight TK1860* or *TK1860 Madrid → Istanbul*). To follow somebody else's flight, type its number in *Follow a flight* on the Flights tab: the one on the ticket (*IB3166*) or the one the plane sends (*IBE3166*). You can add the day and a name (*Mum*): with a day, only that day's flight is followed, even if the number flies daily. Once it lands, it is no longer followed. If the route Sidedesk finds for a number does not match your calendar or where the plane really is, it says so and shows only what it is sure of. In the tablet's Settings you can turn the tab off (it is an extra, nothing to do with the PC) or show it only when a flight is close. The *when to leave* reminder uses the weather town as your home.
 - **FPS** uses PresentMon. AMD's driver already includes it; otherwise put `PresentMon.exe` in a `tools` folder next to `pc`.
 
 ### Privacy and security
 
-- Everything stays on your network. Sidedesk talks to no server, except Open‑Meteo for the weather and Apple for your calendar if you turn them on, and, only while a flight is close, adsbdb.com and adsb.lol (they receive the flight number, nothing else).
+- Everything stays on your network. Sidedesk talks to no server, except Open‑Meteo for the weather and Apple or Google for your calendar if you turn them on, and, only while a flight is close, adsbdb.com and adsb.lol (they receive the flight number, nothing else).
 - Only paired tablets can use the panel. Pairing needs the code shown on the PC's own screen. Each tablet gets its own key, and the PC keeps only a fingerprint of it.
 - To remove a tablet, use *Forget* in the tablet's Settings.
 
@@ -130,7 +134,8 @@ android/     the app: one WebView plus a background service, plain Java, no libr
 
 Build the app: `python android/build_apk.py --sdk <path to the Android SDK>` (JDK 11 or newer). The APK is in `android/build/`.
 The first build creates `android/sidedesk.keystore`. Keep it: updates must be signed with the same key.
-GitHub Actions builds the APK on every change and attaches it to each release.
+GitHub Actions builds the APK on every change. On `main`, signed with the project key, it is saved as `apk/sidedesk.apk` (the file people download) and attached to each release.
+The key goes in two repository secrets: `SIDEDESK_KEYSTORE_B64` (the keystore in base64) and `SIDEDESK_STOREPASS`. Without them the APK is only a test build and is not published.
 
 The protocol is plain HTTP on port 8770 (`SIDEDESK_PORT`), with UDP discovery on 8771.
 The tablet keeps one long‑poll open (`/api/device/wait`) to receive orders such as screen, vibrate and alerts.
@@ -147,7 +152,7 @@ Es sencillo a propósito: útil tal como viene, pocos ajustes y muy ligero para 
 
 | | |
 |---|---|
-| **Panel** | Hora, tiempo, la agenda de hoy (Apple iCloud), la canción que suena con pausa/siguiente, volumen, silencio y micrófono. |
+| **Panel** | Hora, tiempo, la agenda de hoy (Apple iCloud o Google Calendar), la canción que suena con pausa/siguiente, volumen, silencio y micrófono. |
 | **Pestaña de juego** | Uso y temperatura de CPU y gráfica, memoria de vídeo, ventiladores y FPS del juego que tienes delante. Se abre sola al empezar un juego. |
 | **Procesos** | Qué está usando el PC, con un botón para cerrarlo o terminarlo. |
 | **Ratón táctil** | Mueve el ratón, haz clic, desplázate y escribe desde la tablet. |
@@ -182,11 +187,11 @@ En el PC:
 4. Comprueba que Sidedesk está funcionando: su icono debe salir junto al reloj de Windows.
 
 En la tablet:
-5. Dime que descargue sidedesk.apk desde la página de Releases en la tablet, lo instale y lo abra.
+5. Dime que descargue la app en la tablet desde https://github.com/foxandres/Sidedesk/raw/main/apk/sidedesk.apk , la instale y la abra.
    Si la tablet está enchufada al PC con la depuración USB activada y hay adb, puedes instalarla
    con "adb install", preguntándome antes.
 6. Dime que toque mi PC en la lista y escriba el código de 6 cifras que sale en el PC.
-7. Después repasa conmigo los Ajustes de la tablet: apagar la pantalla con el PC, los avisos,
+7. Después repasa conmigo los Ajustes de la tablet: el calendario (Apple o Google), apagar la pantalla con el PC, los avisos,
    y el límite de carga si la tablet tiene root.
 
 No escribas nunca contraseñas por mí. Si algo falla, lee %LOCALAPPDATA%\Sidedesk\sidedesk.log
@@ -206,7 +211,7 @@ Sidedesk queda funcionando en segundo plano y arranca con Windows. No tiene vent
 
 ### 2. En la tablet
 
-1. Descarga **sidedesk.apk** desde la página de [Releases](https://github.com/foxandres/Sidedesk/releases) y ábrelo. Android pedirá permiso para instalar apps de ese origen: permítelo.
+1. En la tablet, descarga **[sidedesk.apk](https://github.com/foxandres/Sidedesk/raw/main/apk/sidedesk.apk)** (también está en la carpeta `apk` de este repositorio) y ábrelo. Android pedirá permiso para instalar apps de ese origen: permítelo.
 2. Abre **Sidedesk**. Tu PC aparece en la lista: tócalo.
 3. El PC muestra un **código de 6 cifras**. Escríbelo en la tablet. Listo: aparece el panel.
 
@@ -225,15 +230,19 @@ Mantén pulsado el reloj del panel para abrir los **Ajustes** de la tablet.
 
 ### Extras opcionales en el PC
 
-- **Calendario**: ejecuta `pc\sidedesk\calendar_setup.pyw` y entra con una [contraseña específica de app](https://support.apple.com/es-es/102654) de Apple. Sidedesk solo lee el calendario, y la contraseña se guarda en el Administrador de credenciales de Windows.
+- **Calendario** (Apple iCloud, Google Calendar o los dos): en la tablet, Ajustes → *Calendario* → **Conectar en el PC**; o clic derecho en el icono junto al reloj de Windows → *Conectar el calendario*. Se abre una ventana en el PC donde eliges cuál:
+  - **Apple**: tu cuenta de Apple y una [contraseña específica de app](https://support.apple.com/es-es/102654) (nunca tu contraseña normal).
+  - **Google**: en Google Calendar desde un ordenador, *Configuración → tu calendario → Integrar el calendario*, copia la **Dirección secreta en formato iCal** y pégala (una por línea si son varios calendarios). También sirve cualquier otro enlace iCal (Outlook, Nextcloud…). Google puede tardar unos minutos en reflejar los cambios en esa dirección.
+
+  Las contraseñas y direcciones se escriben en el PC, nunca en la tablet, y se guardan en el Administrador de credenciales de Windows. Sidedesk solo lee el calendario. *Desconectar*, en el mismo sitio, las olvida.
 - **Tiempo**: pon tu ciudad en `%APPDATA%\Sidedesk\config.json` (`"weather": {"lat": …, "lon": …, "name": "…"}`). Pronto podrás elegirla en Ajustes.
 - **Temperatura de la CPU en placas** que Windows no informa: `pc\sensor\SensorCPU.cs` es un pequeño ayudante basado en [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) que necesita permisos de administrador.
-- **Vuelos**: salen solos del calendario (eventos como *Vuelo TK1860* o *TK1860 Madrid → Estambul*). Para seguir el vuelo de otra persona, escribe su número en *Seguir un vuelo*, en la propia pestaña Vuelos. En los Ajustes de la tablet puedes apagar la pestaña (es un añadido, no tiene que ver con el PC) o mostrarla solo cuando hay un vuelo cerca. El aviso de *cuándo salir* usa la ciudad del tiempo como tu casa.
+- **Vuelos**: salen solos del calendario (eventos como *Vuelo TK1860* o *TK1860 Madrid → Estambul*). Para seguir el vuelo de otra persona, escribe su número en *Seguir un vuelo*, en la propia pestaña Vuelos: el del billete (*IB3166*) o el que emite el avión (*IBE3166*). Puedes ponerle el día y un nombre (*Mamá*): con día, solo se sigue el vuelo de ese día aunque el número vuele a diario. Cuando aterriza, deja de seguirse solo. Si la ruta que encuentra para un número no cuadra con tu calendario o con dónde está de verdad el avión, lo dice y enseña solo lo que es seguro. En los Ajustes de la tablet puedes apagar la pestaña (es un añadido, no tiene que ver con el PC) o mostrarla solo cuando hay un vuelo cerca. El aviso de *cuándo salir* usa la ciudad del tiempo como tu casa.
 - **FPS**: usa PresentMon. El driver de AMD ya lo trae; si no, pon `PresentMon.exe` en una carpeta `tools` junto a `pc`.
 
 ### Privacidad y seguridad
 
-- Todo se queda en tu red. Sidedesk no habla con ningún servidor, salvo Open‑Meteo para el tiempo y Apple para tu calendario si los activas y, solo cuando hay un vuelo cerca, adsbdb.com y adsb.lol (reciben el número del vuelo, nada más).
+- Todo se queda en tu red. Sidedesk no habla con ningún servidor, salvo Open‑Meteo para el tiempo y Apple o Google para tu calendario si los activas y, solo cuando hay un vuelo cerca, adsbdb.com y adsb.lol (reciben el número del vuelo, nada más).
 - Solo las tablets emparejadas pueden usar el panel. Emparejar exige el código que sale en la pantalla del propio PC. Cada tablet tiene su propia clave, y el PC solo guarda una huella de ella.
 - Para quitar una tablet, usa *Olvidar* en los Ajustes de la tablet.
 
