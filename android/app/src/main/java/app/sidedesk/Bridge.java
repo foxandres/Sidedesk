@@ -204,6 +204,21 @@ final class Bridge {
         }).start();
     }
 
+    /** Places matching a name, for choosing the weather city (the PC asks Open-Meteo). Answers a list, or null. */
+    @JavascriptInterface
+    public void pcPlaces(final String q, final String cb) {
+        new Thread(() -> {
+            String base = LinkService.base, token = Prefs.token(a);
+            String out = "null";
+            try {
+                if (base != null && token != null && q != null && !q.trim().isEmpty())
+                    out = new JSONArray(Net.http("GET", base + "/api/places?q=" + java.net.URLEncoder.encode(q.trim(), "UTF-8"), token, null, 12000)).toString();
+            } catch (Exception ignored) {
+            }
+            answer(cb, out);
+        }).start();
+    }
+
     private boolean admin() {
         DevicePolicyManager d = (DevicePolicyManager) a.getSystemService(Context.DEVICE_POLICY_SERVICE);
         return d != null && d.isAdminActive(new ComponentName(a, AdminReceiver.class));

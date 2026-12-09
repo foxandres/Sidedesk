@@ -247,6 +247,19 @@ def weather():
             WEATHER_NOW.clear()
 
 
+def place(w):
+    """A chosen place as stored in the settings, None to clear it, or False if it makes no sense."""
+    if w is None:
+        return None
+    try:
+        lat, lon = float(w['lat']), float(w['lon'])
+    except (TypeError, KeyError, ValueError):
+        return False
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return False
+    return {'lat': lat, 'lon': lon, 'name': str(w.get('name') or '').strip()[:60]}
+
+
 def find_place(q):
     """Places matching a name, for the settings screen (Open-Meteo geocoding)."""
     u = 'https://geocoding-api.open-meteo.com/v1/search?' + urllib.parse.urlencode({'name': q, 'count': 6, 'language': S['language'], 'format': 'json'})
@@ -781,9 +794,10 @@ class Web(http.server.BaseHTTPRequestHandler):
                 return self.send(200, {})
             if p == '/api/settings':
                 b = self.body()
-                if 'weather' in b:
-                    w = b['weather']
-                    S.set(weather=w and {'lat': float(w['lat']), 'lon': float(w['lon']), 'name': str(w.get('name', ''))[:60]}); WEATHER_NOW.set()
+                if 'weather' in b:                                   # the weather city, also "home" for Flights; null = none
+                    w = place(b['weather'])
+                    if w is not False:
+                        S.set(weather=w); WEATHER_NOW.set(); VUELOS.wake()
                 if isinstance(b.get('notifications'), dict):
                     n, cfg = b['notifications'], S['notifications']
                     for k in ('enabled', 'vibrate', 'claude'):
